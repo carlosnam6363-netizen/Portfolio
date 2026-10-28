@@ -1354,35 +1354,40 @@ function renderNavigation() {
     desktopContainer.innerHTML = filterChipsHtml + sectionsHtml + hiddenSummaryHtml;
   }
 
-  // 2. Mobile Bottom Navigation
+  // 2. Mobile Bottom Navigation (Balanced 5 Tabs including HOME)
   const mobileContainer = document.getElementById('mobile-bottom-nav');
   if (mobileContainer) {
     const hiddenTabs = state.hiddenTabs || getHiddenTabs();
-    const visibleOrder = order.filter(id => id !== 'overview' && !hiddenTabs.includes(id));
+    const visibleOrder = ['overview', ...order.filter(id => id !== 'overview' && !hiddenTabs.includes(id))];
 
     mobileContainer.innerHTML = visibleOrder.map((tabId) => {
       const tabDef = TAB_REGISTRY.find(t => t.id === tabId);
       if (!tabDef) return '';
       const isActive = currentTab === tabDef.id;
 
-      const activeClass = isActive
-        ? 'mobile-tab-active text-sky-400 font-bold bg-sky-500/20 border border-sky-500/30'
-        : 'text-slate-400 font-medium hover:text-slate-200';
+      const activeColor = (tabDef.id === 'overview') ? 'text-amber-300 bg-amber-500/20 border-amber-500/40'
+        : (tabDef.id === 'sns') ? 'text-pink-300 bg-pink-500/20 border-pink-500/40'
+        : (tabDef.id === 'contest') ? 'text-amber-300 bg-amber-500/20 border-amber-500/40'
+        : (tabDef.id === 'careers') ? 'text-emerald-300 bg-emerald-500/20 border-emerald-500/40'
+        : 'text-sky-300 bg-sky-500/20 border-sky-500/40';
 
-      const clickHandler = tabDef.isPortfolio
+      const activeClass = isActive
+        ? `mobile-tab-active font-extrabold ${activeColor} border shadow-sm`
+        : 'text-slate-400 font-medium hover:text-slate-200 border border-transparent';
+
+      const clickHandler = (tabDef.id === 'overview')
+        ? `window.app.switchTab('overview')`
+        : tabDef.isPortfolio
         ? `window.app.openPortfolioTab('${tabDef.id}')`
         : `window.app.switchTab('${tabDef.id}')`;
 
-      const catDef = TAB_CATEGORIES.find(c => c.id === tabDef.category);
-      const dotColor = (tabDef.id === 'overview') ? 'bg-sky-400' : catDef ? (catDef.id === 'career' ? 'bg-amber-400' : catDef.id === 'hobby' ? 'bg-rose-400' : 'bg-slate-400') : 'bg-slate-500';
-
-      const indicatorBadge = `<span class="w-1.5 h-1.5 rounded-full ${dotColor} absolute top-1 right-2"></span>`;
+      const displayName = (tabDef.id === 'overview') ? '홈·종합' : tabDef.shortName;
+      const displayIcon = (tabDef.id === 'overview') ? 'fa-award' : tabDef.icon;
 
       return `
-        <button data-mobile-tab="${tabDef.id}" onclick="${clickHandler}" class="flex flex-col items-center justify-center gap-1 text-[10px] px-2.5 py-1.5 rounded-xl flex-shrink-0 min-w-[52px] transition relative cursor-pointer ${activeClass}">
-          ${indicatorBadge}
-          <i class="fa-solid ${tabDef.icon} text-sm ${tabDef.color}"></i>
-          <span class="truncate max-w-[56px]">${tabDef.shortName}</span>
+        <button data-mobile-tab="${tabDef.id}" onclick="${clickHandler}" class="mobile-nav-btn flex-1 flex flex-col items-center justify-center gap-1 text-[10px] sm:text-[11px] py-1.5 px-0.5 rounded-xl transition-all relative cursor-pointer ${activeClass}">
+          <i class="fa-solid ${displayIcon} text-sm sm:text-base transition-transform ${isActive ? 'scale-110 ' + tabDef.color : 'text-slate-400'}"></i>
+          <span class="truncate max-w-[58px] tracking-tight font-semibold">${displayName}</span>
         </button>
       `;
     }).join('');
@@ -1560,6 +1565,20 @@ function openTabOrderModal() {
 // Initialization
 // ==========================================================================
 function initApp() {
+  // Mobile Back-to-Top Floating Button Scroll Listener
+  if (!window._bttInit) {
+    window._bttInit = true;
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('btn-back-to-top');
+      if (btn) {
+        if (window.scrollY > 280) {
+          btn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+        } else {
+          btn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+        }
+      }
+    }, { passive: true });
+  }
   updateAdminState();
   const initialData = syncManager.loadInitialData();
   state = { ...state, ...initialData };
@@ -1771,7 +1790,7 @@ function renderOverviewTab() {
 
   container.innerHTML = `
     <!-- Hero Banner -->
-    <div class="glass-panel rounded-3xl p-6 sm:p-8 mb-8 border border-amber-500/40 bg-gradient-to-r from-slate-900 via-amber-950/25 to-slate-900 relative overflow-hidden shadow-2xl">
+    <div class="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-8 mb-6 sm:mb-8 border border-amber-500/40 bg-gradient-to-r from-slate-900 via-amber-950/25 to-slate-900 relative overflow-hidden shadow-2xl">
       <div class="absolute -right-10 -bottom-10 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
       <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 relative z-10">
         <div>
@@ -1784,7 +1803,7 @@ function renderOverviewTab() {
               ${state.isAdmin ? '관리자 편집 모드 (수정 가능)' : '방문자 열람 모드 (수정 권한: 관리자 전용)'}
             </span>
           </div>
-          <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight leading-tight">
             반도체·안전 엔지니어링 & 창작·브랜딩 통합 아카이브
           </h1>
           <p class="text-xs sm:text-sm text-slate-300 mt-2 max-w-3xl leading-relaxed">
@@ -1792,11 +1811,11 @@ function renderOverviewTab() {
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button onclick="window.app.exportAllDashboardToExcel()" class="py-2.5 px-4 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
+          <button onclick="window.app.exportAllDashboardToExcel()" class="py-2.5 px-3.5 justify-center bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer">
             <i class="fa-solid fa-file-excel"></i> 포트폴리오 엑셀 다운로드
           </button>
-          <a href="https://carlosnam6363-netizen.github.io/nanananaddddf/" target="_blank" rel="noopener noreferrer" class="py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30 rounded-xl text-xs font-bold transition flex items-center gap-2">
+          <a href="https://carlosnam6363-netizen.github.io/nanananaddddf/" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3.5 justify-center bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30 rounded-xl text-xs font-bold transition flex items-center gap-2">
             <i class="fa-solid fa-compass"></i> 개인 학습·일정 대시보드 이동
           </a>
         </div>
@@ -1804,9 +1823,9 @@ function renderOverviewTab() {
     </div>
 
     <!-- 4 Core Tabs KPI Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-6 sm:mb-8">
       <!-- 1. SNS & 브랜딩 -->
-      <div onclick="window.app.switchTab('sns')" class="glass-panel rounded-2xl p-5 border border-pink-500/40 bg-gradient-to-br from-slate-900 to-pink-950/20 hover:border-pink-400 transition cursor-pointer group shadow-lg">
+      <div onclick="window.app.switchTab('sns')" class="glass-panel rounded-2xl p-3.5 sm:p-5 border border-pink-500/40 bg-gradient-to-br from-slate-900 to-pink-950/20 hover:border-pink-400 active:scale-[0.98] transition-all cursor-pointer group shadow-lg">
         <div class="flex items-center justify-between mb-3">
           <span class="px-2.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 text-[11px] font-bold border border-pink-500/30">
             1. SNS & 브랜딩
@@ -1823,7 +1842,7 @@ function renderOverviewTab() {
       </div>
 
       <!-- 2. 공모전 & 아이디어 -->
-      <div onclick="window.app.switchTab('contest')" class="glass-panel rounded-2xl p-5 border border-amber-500/40 bg-gradient-to-br from-slate-900 to-amber-950/20 hover:border-amber-400 transition cursor-pointer group shadow-lg">
+      <div onclick="window.app.switchTab('contest')" class="glass-panel rounded-2xl p-3.5 sm:p-5 border border-amber-500/40 bg-gradient-to-br from-slate-900 to-amber-950/20 hover:border-amber-400 active:scale-[0.98] transition-all cursor-pointer group shadow-lg">
         <div class="flex items-center justify-between mb-3">
           <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold border border-amber-500/30">
             2. 공모전 & 아이디어
@@ -1840,7 +1859,7 @@ function renderOverviewTab() {
       </div>
 
       <!-- 3. 주요 경력 & TF -->
-      <div onclick="window.app.openPortfolioTab('careers')" class="glass-panel rounded-2xl p-5 border border-emerald-500/40 bg-gradient-to-br from-slate-900 to-emerald-950/20 hover:border-emerald-400 transition cursor-pointer group shadow-lg">
+      <div onclick="window.app.openPortfolioTab('careers')" class="glass-panel rounded-2xl p-3.5 sm:p-5 border border-emerald-500/40 bg-gradient-to-br from-slate-900 to-emerald-950/20 hover:border-emerald-400 active:scale-[0.98] transition-all cursor-pointer group shadow-lg">
         <div class="flex items-center justify-between mb-3">
           <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold border border-emerald-500/30">
             3. 주요 경력 & TF
@@ -1857,7 +1876,7 @@ function renderOverviewTab() {
       </div>
 
       <!-- 4. 수상 내역 관리 -->
-      <div onclick="window.app.openPortfolioTab('awards')" class="glass-panel rounded-2xl p-5 border border-sky-500/40 bg-gradient-to-br from-slate-900 to-sky-950/20 hover:border-sky-400 transition cursor-pointer group shadow-lg">
+      <div onclick="window.app.openPortfolioTab('awards')" class="glass-panel rounded-2xl p-3.5 sm:p-5 border border-sky-500/40 bg-gradient-to-br from-slate-900 to-sky-950/20 hover:border-sky-400 active:scale-[0.98] transition-all cursor-pointer group shadow-lg">
         <div class="flex items-center justify-between mb-3">
           <span class="px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[11px] font-bold border border-sky-500/30">
             4. 수상 내역 관리
@@ -1875,7 +1894,7 @@ function renderOverviewTab() {
     </div>
 
     <!-- SNS & 브랜딩 3대 채널 요약 대시보드 섹션 -->
-    <div class="glass-panel rounded-2xl p-6 sm:p-7 mb-8 border border-pink-500/30 bg-slate-900/70 shadow-xl">
+    <div class="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-7 mb-6 sm:mb-8 border border-pink-500/30 bg-slate-900/70 shadow-xl">
       <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5 border-b border-slate-800 pb-4">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-pink-500/20 border border-pink-500/40 text-pink-400 flex items-center justify-center text-lg">
@@ -1895,7 +1914,7 @@ function renderOverviewTab() {
         </button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
         <!-- Brunch Story -->
         <div class="p-5 rounded-2xl bg-slate-800/70 border border-emerald-500/30 hover:border-emerald-400 transition flex flex-col justify-between">
           <div>
@@ -1981,7 +2000,7 @@ function renderOverviewTab() {
     </div>
 
     <!-- 🏆 연계형 커리어 패스 & 역량 성장 로드맵 (Connected Career Path) -->
-    <div class="glass-panel rounded-2xl p-6 sm:p-7 mb-8 border border-amber-500/40 bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/20 shadow-2xl relative overflow-hidden">
+    <div class="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-7 mb-6 sm:mb-8 border border-amber-500/40 bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/20 shadow-2xl relative overflow-hidden">
       <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
       <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 border-b border-slate-800 pb-5 relative z-10">
@@ -2020,7 +2039,7 @@ function renderOverviewTab() {
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 relative z-10">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5 relative z-10">
         <!-- Track 1 -->
         <div class="p-5 rounded-2xl bg-slate-800/70 border border-emerald-500/30 hover:border-emerald-500/60 transition group flex flex-col justify-between">
           <div>
@@ -5744,7 +5763,7 @@ function renderContestTab() {
     <div class="space-y-6">
 
       <!-- 1. Header Hero Banner -->
-      <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-amber-500/30 bg-gradient-to-br from-slate-900 via-amber-950/20 to-slate-900 shadow-2xl relative overflow-hidden">
+      <div class="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-8 border border-amber-500/30 bg-gradient-to-br from-slate-900 via-amber-950/20 to-slate-900 shadow-2xl relative overflow-hidden">
         <div class="absolute -right-10 -bottom-10 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 relative z-10">
@@ -5761,8 +5780,8 @@ function renderContestTab() {
               </span>
             </div>
 
-            <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-3">
-              <i class="fa-solid fa-lightbulb text-amber-400"></i>
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight leading-tight flex items-center gap-2.5 sm:gap-3">
+              <i class="fa-solid fa-lightbulb text-amber-400 text-lg sm:text-2xl"></i>
               공모전 출품 & 문학·아이디어 아카이브
             </h1>
             <p class="text-xs sm:text-sm text-slate-300 mt-2 max-w-3xl leading-relaxed">
@@ -5785,7 +5804,7 @@ function renderContestTab() {
       </div>
 
       <!-- 2. KPI Summary Cards (4 Grid) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <div class="glass-panel rounded-2xl p-5 border border-amber-500/30 bg-gradient-to-br from-slate-900 to-amber-950/20 shadow-lg">
           <div class="flex items-center justify-between text-slate-400 text-xs mb-2">
             <span class="font-bold">총 공모전 출품 이력</span>
@@ -5856,7 +5875,7 @@ function renderContestTab() {
       </div>
 
       <!-- 3. Subtab Navigation Buttons (Archive / Idea Bank / Templates) -->
-      <div class="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">
+      <div class="smooth-horizontal-scroll gap-2 border-b border-slate-800 pb-2.5">
         <button onclick="window.app.setContestSubtab('archive')" class="px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-2 ${subtab === 'archive' ? 'bg-amber-500 text-slate-950 shadow-md font-black' : 'bg-slate-800 text-slate-400 hover:text-white'}">
           <i class="fa-solid fa-box-archive"></i>
           <span>출품 이력 & 아카이브 (${totalEntries})</span>
@@ -6127,7 +6146,7 @@ function renderContestIdeaBank() {
           </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
           ${notes.map((n, idx) => `
             <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 hover:border-amber-500/40 transition flex flex-col justify-between">
               <div>
@@ -9669,7 +9688,7 @@ function renderCalendarTab() {
         </div>
 
         <!-- Category Filter Pills -->
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 text-xs">
+        <div class="smooth-horizontal-scroll gap-1.5 pb-1 md:pb-0 text-xs">
           <button onclick="window.app.setCalendarCategoryFilter('all')" class="px-3 py-1.5 rounded-xl font-semibold transition cursor-pointer whitespace-nowrap ${currentFilter === 'all' ? 'bg-indigo-500 text-slate-950 font-bold' : 'bg-slate-800/80 hover:bg-slate-800 text-slate-300'}">
             전체 (${events.length})
           </button>
@@ -10435,7 +10454,7 @@ function renderSnsTab() {
 
   container.innerHTML = `
     <!-- Top Header Banner -->
-    <div class="glass-panel rounded-2xl p-6 sm:p-8 mb-8 border border-emerald-500/40 bg-gradient-to-r from-slate-900 via-emerald-950/30 to-slate-900 relative overflow-hidden shadow-2xl">
+    <div class="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-8 mb-6 sm:mb-8 border border-emerald-500/40 bg-gradient-to-r from-slate-900 via-emerald-950/30 to-slate-900 relative overflow-hidden shadow-2xl">
       <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
       <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
@@ -10449,8 +10468,8 @@ function renderSnsTab() {
               Brunch · Instagram · LinkedIn 통합 지표
             </span>
           </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center gap-3">
-            <i class="fa-solid fa-share-nodes text-emerald-400"></i>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight leading-tight flex items-center gap-2.5 sm:gap-3">
+            <i class="fa-solid fa-share-nodes text-emerald-400 text-lg sm:text-2xl"></i>
             SNS & 퍼스널 브랜딩 요약 대시보드
           </h1>
           <p class="text-sm text-slate-300 mt-2 max-w-2xl leading-relaxed">
@@ -10474,7 +10493,7 @@ function renderSnsTab() {
     </div>
 
     <!-- 1. 3대 채널 통합 요약 KPI (4-Grid) -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-6 sm:mb-8">
       <div class="glass-panel p-5 rounded-2xl border border-emerald-500/30 bg-slate-900/70">
         <div class="text-xs text-slate-400 mb-1 flex items-center justify-between">
           <span class="font-bold">브런치스토리 구독자</span>
@@ -10521,7 +10540,7 @@ function renderSnsTab() {
     </div>
 
     <!-- 2. 3대 채널별 상세 요약 카드 그리드 -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5 sm:gap-5 mb-6 sm:mb-8">
       <!-- (1) Brunch Story Card -->
       <div class="glass-panel rounded-2xl p-6 border border-emerald-500/40 bg-slate-900/70 flex flex-col justify-between shadow-xl">
         <div>
@@ -10646,17 +10665,86 @@ function renderSnsTab() {
       </div>
     </div>
 
-    <!-- 3. SNS 채널별 핵심 지표 일람표 -->
-    <div class="glass-panel rounded-2xl p-6 border border-slate-800 bg-slate-900/60 shadow-xl">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">
+    <!-- 3. SNS 채널별 핵심 지표 일람표 (모바일 카드 + 데스크톱 표 반응형) -->
+    <div class="glass-panel rounded-2xl p-4 sm:p-6 border border-slate-800 bg-slate-900/60 shadow-xl">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 mb-4">
+        <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
           <i class="fa-solid fa-table-list text-emerald-400"></i>
-          3대 SNS 채널 요약 비교표
+          3대 SNS 채널 요약 비교
         </h3>
-        <span class="text-xs text-slate-400">최근 기준일: ${lastSyncTime}</span>
+        <span class="text-[11px] text-slate-400">동기화 기준: ${lastSyncTime}</span>
       </div>
 
-      <div class="overflow-x-auto">
+      <!-- 모바일 전용 카드 뷰 (가로 스크롤 없이 한눈에 보기) -->
+      <div class="block md:hidden space-y-3">
+        <!-- Brunch Mobile Card -->
+        <div class="p-3.5 rounded-xl bg-slate-800/80 border border-emerald-500/30 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-emerald-300 text-xs flex items-center gap-1.5">
+              <i class="fa-solid fa-feather-pointed"></i> Brunch Story
+            </span>
+            <span class="text-[10px] font-mono text-slate-400 bg-slate-900 px-2 py-0.5 rounded">@musimtook</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800">
+              <div class="text-[10px] text-slate-400">구독자</div>
+              <div class="text-sm font-black text-emerald-400 font-mono">${brunchFollowers.toLocaleString()}명</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800">
+              <div class="text-[10px] text-slate-400">발행 글 / 독서노트</div>
+              <div class="text-sm font-black text-white font-mono">${brunchPosts.toLocaleString()}편 (${brunchNotes})</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-snug">브런치북/매거진 ${brunchMagazines}집 · 독서노트 ${brunchNotes}편 연재</p>
+          <a href="https://brunch.co.kr/@musimtook" target="_blank" rel="noopener noreferrer" class="w-full py-2 bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5">
+            <span>브런치 방문하기</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+          </a>
+        </div>
+
+        <!-- Instagram Mobile Card -->
+        <div class="p-3.5 rounded-xl bg-slate-800/80 border border-pink-500/30 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-pink-300 text-xs flex items-center gap-1.5">
+              <i class="fa-brands fa-instagram"></i> Instagram
+            </span>
+            <span class="text-[10px] font-mono text-slate-400 bg-slate-900 px-2 py-0.5 rounded">@namhyeon_kim_</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800">
+              <div class="text-[10px] text-slate-400">팔로워</div>
+              <div class="text-sm font-black text-pink-400 font-mono">${instaFollowers.toLocaleString()}명</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800">
+              <div class="text-[10px] text-slate-400">게시물</div>
+              <div class="text-sm font-black text-white font-mono">${instaPosts.toLocaleString()}개</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-snug">직장인 밴드 합주(보컬·신디사이저) & 순례길 아카이빙</p>
+          <a href="https://www.instagram.com/namhyeon_kim_/" target="_blank" rel="noopener noreferrer" class="w-full py-2 bg-pink-600/20 text-pink-300 border border-pink-500/30 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5">
+            <span>인스타그램 방문하기</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+          </a>
+        </div>
+
+        <!-- LinkedIn Mobile Card -->
+        <div class="p-3.5 rounded-xl bg-slate-800/80 border border-blue-500/30 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-blue-300 text-xs flex items-center gap-1.5">
+              <i class="fa-brands fa-linkedin"></i> LinkedIn
+            </span>
+            <span class="text-[10px] font-mono text-slate-400 bg-slate-900 px-2 py-0.5 rounded">김남현</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-snug">반도체 DIFFUSION 엔지니어링, 위험물기능장 TF 커리어 네트워킹</p>
+          <a href="https://www.linkedin.com/in/%EB%82%A8%ED%98%84-%EA%B9%80-4a62b5340/" target="_blank" rel="noopener noreferrer" class="w-full py-2 bg-blue-600/20 text-blue-300 border border-blue-500/30 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5">
+            <span>링크드인 방문하기</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- 데스크톱 전용 표 뷰 -->
+      <div class="hidden md:block overflow-x-auto">
         <table class="w-full text-left text-xs text-slate-300 border-collapse">
           <thead>
             <tr class="border-b border-slate-800 bg-slate-950/80 text-slate-400 text-[11px]">
@@ -11058,7 +11146,7 @@ function renderPortfolioTab() {
 
   container.innerHTML = `
     <!-- Top Banner -->
-    <div class="glass-panel rounded-2xl p-6 sm:p-8 mb-6 border ${mode === 'awards' ? 'border-amber-500/40 bg-gradient-to-r from-slate-900 via-amber-950/30 to-slate-900' : mode === 'careers' ? 'border-emerald-500/40 bg-gradient-to-r from-slate-900 via-emerald-950/30 to-slate-900' : 'border-sky-500/40 bg-gradient-to-r from-slate-900 via-sky-950/30 to-slate-900'} relative overflow-hidden shadow-2xl">
+    <div class="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-8 mb-5 sm:mb-6 border ${mode === 'awards' ? 'border-amber-500/40 bg-gradient-to-r from-slate-900 via-amber-950/30 to-slate-900' : mode === 'careers' ? 'border-emerald-500/40 bg-gradient-to-r from-slate-900 via-emerald-950/30 to-slate-900' : 'border-sky-500/40 bg-gradient-to-r from-slate-900 via-sky-950/30 to-slate-900'} relative overflow-hidden shadow-2xl">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
         <div>
           <div class="flex flex-wrap items-center gap-2 mb-2">
@@ -11092,7 +11180,7 @@ function renderPortfolioTab() {
     </div>
 
     <!-- Big 3-Way View Switcher (가독성 극대화: 수상 전용 / 경력 전용 / 연도별 통합) -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-5 sm:mb-6">
       <button onclick="window.app.openPortfolioTab('awards')" class="p-4 rounded-2xl border text-left transition flex items-center justify-between ${mode === 'awards' ? 'bg-amber-500/20 border-amber-400 text-white shadow-lg shadow-amber-500/10' : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:bg-slate-800/80 hover:text-slate-200'}">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-lg">
@@ -11134,7 +11222,7 @@ function renderPortfolioTab() {
     </div>
 
     <!-- 4 KPI Highlight Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-5 sm:mb-6">
       <div class="glass-panel rounded-2xl p-4 border border-slate-800 bg-slate-900/60">
         <div class="text-[11px] text-slate-400 flex items-center justify-between mb-1">
           <span>누적 수상 및 표창</span>
@@ -11174,7 +11262,7 @@ function renderPortfolioTab() {
 
     <!-- Filter & Search Bar -->
     <div class="glass-panel rounded-2xl p-4 mb-6 border border-slate-800 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 text-xs">
+      <div class="smooth-horizontal-scroll gap-1.5 pb-1 md:pb-0 text-xs">
         ${mode === 'awards' ? `
           <button onclick="window.app.setAwardFilter('all')" class="px-3 py-1.5 rounded-lg font-bold whitespace-nowrap transition ${state.awardFilter === 'all' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}">전체 (${awards.length})</button>
           <button onclick="window.app.setAwardFilter('안전·환경')" class="px-3 py-1.5 rounded-lg font-bold whitespace-nowrap transition ${state.awardFilter === '안전·환경' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}">🛡️ 안전·환경 (${awards.filter(a => a.category === '안전·환경').length})</button>
@@ -11233,10 +11321,10 @@ function renderPortfolioTab() {
                   </div>
 
                   <div class="flex items-center gap-1.5 self-end sm:self-center flex-shrink-0">
-                    <button class="admin-only" onclick="window.app.openEditAwardModal('${a.id}')" class="px-2.5 py-1 rounded-lg bg-slate-700/70 hover:bg-amber-500/20 text-slate-300 hover:text-amber-300 text-xs font-bold transition flex items-center gap-1">
+                    <button onclick="window.app.openEditAwardModal('${a.id}')" class="admin-only px-2.5 py-1.5 rounded-lg bg-slate-700/70 hover:bg-amber-500/20 text-slate-300 hover:text-amber-300 text-xs font-bold transition flex items-center gap-1">
                       <i class="fa-solid fa-pen-to-square"></i> 수정
                     </button>
-                    <button class="admin-only" onclick="window.app.deleteAward('${a.id}')" class="px-2 py-1 rounded-lg bg-slate-700/40 hover:bg-red-500/20 text-slate-400 hover:text-red-300 text-xs transition">
+                    <button onclick="window.app.deleteAward('${a.id}')" class="admin-only px-2 py-1.5 rounded-lg bg-slate-700/40 hover:bg-red-500/20 text-slate-400 hover:text-red-300 text-xs transition">
                       <i class="fa-regular fa-trash-can"></i>
                     </button>
                   </div>
@@ -11282,10 +11370,10 @@ function renderPortfolioTab() {
                   </div>
 
                   <div class="flex items-center gap-1.5 self-end sm:self-center flex-shrink-0">
-                    <button class="admin-only" onclick="window.app.openEditCareerModal('${c.id}')" class="px-2.5 py-1 rounded-lg bg-slate-700/70 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-300 text-xs font-bold transition flex items-center gap-1">
+                    <button onclick="window.app.openEditCareerModal('${c.id}')" class="admin-only px-2.5 py-1.5 rounded-lg bg-slate-700/70 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-300 text-xs font-bold transition flex items-center gap-1">
                       <i class="fa-solid fa-pen-to-square"></i> 수정
                     </button>
-                    <button class="admin-only" onclick="window.app.deleteCareer('${c.id}')" class="px-2 py-1 rounded-lg bg-slate-700/40 hover:bg-red-500/20 text-slate-400 hover:text-red-300 text-xs transition">
+                    <button onclick="window.app.deleteCareer('${c.id}')" class="admin-only px-2 py-1.5 rounded-lg bg-slate-700/40 hover:bg-red-500/20 text-slate-400 hover:text-red-300 text-xs transition">
                       <i class="fa-regular fa-trash-can"></i>
                     </button>
                   </div>
@@ -11324,7 +11412,7 @@ function renderPortfolioTab() {
                       </div>
                       <div class="text-xs font-bold text-white">${a.title}</div>
                     </div>
-                    <button class="admin-only" onclick="window.app.openEditAwardModal('${a.id}')" class="text-[11px] text-amber-400 hover:underline flex-shrink-0">수정</button>
+                    <button onclick="window.app.openEditAwardModal('${a.id}')" class="admin-only text-[11px] text-amber-400 hover:underline flex-shrink-0">수정</button>
                   </div>
                 `).join('')}
               </div>
@@ -11345,7 +11433,7 @@ function renderPortfolioTab() {
                       </div>
                       <div class="text-xs font-bold text-white">${c.title}</div>
                     </div>
-                    <button class="admin-only" onclick="window.app.openEditCareerModal('${c.id}')" class="text-[11px] text-emerald-400 hover:underline flex-shrink-0">수정</button>
+                    <button onclick="window.app.openEditCareerModal('${c.id}')" class="admin-only text-[11px] text-emerald-400 hover:underline flex-shrink-0">수정</button>
                   </div>
                 `).join('')}
               </div>

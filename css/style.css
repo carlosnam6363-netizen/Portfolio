@@ -8,6 +8,8 @@
   --accent-amber: #f59e0b;
   --accent-rose: #f43f5e;
   --accent-emerald: #10b981;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
 }
 
 /* Guest mode: hide all editing, adding, and reordering controls when not logged in as admin */
@@ -31,10 +33,55 @@ body:not(.is-admin) .admin-only {
   background: rgba(148, 163, 184, 0.45);
 }
 
-/* Base font and smooth animations */
+/* Base font, typography & Korean word break aesthetics */
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Korean typography readability enhancement (단어 단위 줄바꿈 및 자간 미세 조정) */
+h1, h2, h3, h4, h5, h6, p, .kr-text, .glass-panel {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  letter-spacing: -0.015em;
+}
+
+/* iOS & Android Safe Area Inset Support */
+@supports (padding-top: env(safe-area-inset-top)) {
+  header.lg\:hidden {
+    padding-top: max(0.65rem, env(safe-area-inset-top));
+  }
+  #mobile-bottom-nav {
+    padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* Mobile responsive padding & touch optimizations */
+@media (max-width: 640px) {
+  body {
+    font-size: 13.5px;
+  }
+  .glass-panel {
+    border-radius: 1.15rem;
+  }
+}
+
+/* Tab Transition Smooth Fade In */
+.tab-section {
+  animation: tabFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Pulse animation for Urgent D-Day */
@@ -53,11 +100,11 @@ body {
   animation: ddayPulse 2.5s infinite ease-in-out;
 }
 
-/* Glassmorphism utility */
+/* Glassmorphism utility with enhanced OLED depth */
 .glass-panel {
-  background: rgba(30, 41, 59, 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -78,12 +125,31 @@ body {
   color: #2563eb !important;
 }
 
-/* Mobile Bottom Tab Active */
-.mobile-tab-active {
-  color: #38bdf8 !important;
+/* Mobile Bottom Tab Bar Aesthetic */
+#mobile-bottom-nav {
+  box-shadow: 0 -10px 30px -4px rgba(0, 0, 0, 0.6);
+  border-top: 1px solid rgba(51, 65, 85, 0.6);
 }
-.mobile-tab-active i {
-  transform: translateY(-2px);
+
+.mobile-nav-btn {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.mobile-nav-btn:active {
+  transform: scale(0.92);
+}
+
+/* Smooth Horizontal Scroll without visible scrollbar (for mobile filter chips) */
+.smooth-horizontal-scroll {
+  display: flex;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.smooth-horizontal-scroll::-webkit-scrollbar {
+  display: none;
 }
 
 /* External Dashboard iframe full-size viewport */
@@ -149,8 +215,7 @@ body {
   opacity: 0.55;
 }
 
-
-/* Modal Scroll Lock & Viewport Utilities (P1 Refactor) */
+/* Modal Scroll Lock & Mobile Bottom Sheet Utility */
 body.modal-open {
   overflow: hidden !important;
   touch-action: none;
@@ -161,7 +226,34 @@ body.modal-open {
   max-height: calc(100dvh - 2.5rem);
 }
 
-/* Drag and Drop Sortable Styling (P2 Refactor) */
+/* Mobile Bottom Sheet Modal Behavior on small screens */
+@media (max-width: 640px) {
+  .app-modal {
+    padding: 0 !important;
+    align-items: flex-end !important;
+  }
+  .app-modal > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    border-top-left-radius: 1.5rem !important;
+    border-top-right-radius: 1.5rem !important;
+    max-height: 88dvh !important;
+    box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.65) !important;
+    animation: modalSheetSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes modalSheetSlide {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Drag and Drop Sortable Styling */
 .drag-sortable-item {
   cursor: grab;
   user-select: none;
