@@ -2078,6 +2078,18 @@ const INITIAL_PORTFOLIO_DATA = {
   ],
   careers: [
     {
+      id: "career-2026-1",
+      year: "2026",
+      startYear: "2026",
+      period: "2026",
+      title: "2026년 화성시 탄소중립센터 주관 기후탐사대 '화'팀 활동 수료",
+      role: "기후탐사대 '화'팀 탐사대원",
+      category: "사회공헌·봉사",
+      status: "completed",
+      impact: "화성시 탄소중립지원센터 주관 시민 기후행동 탐사대 '화'팀 참여 및 지역 기후위기 대응·탄소중립 실천 탐사 프로젝트 완수",
+      description: "화성시 탄소중립지원센터 주관 시민 기후행동 탐사대 '화'팀 참여 및 지역 기후위기 대응·탄소중립 실천 탐사 프로젝트 완수"
+    },
+    {
       id: "career-brunch",
       year: "상시",
       startYear: "상시",
@@ -13235,10 +13247,10 @@ const GUEST_MASKED_PORTFOLIO = {
   portfolioDataVersion: 2,
   summary: {
     totalAwards: 23,
-    totalCareers: 15,
+    totalCareers: 16,
     highlightAwards: 8,
     activeCareers: 3,
-    notice: "🌟 김남현 수상 23건 및 주요 경력·TF 15건 포트폴리오 (열람 가능)"
+    notice: "🌟 김남현 수상 23건 및 주요 경력·TF 16건 포트폴리오 (열람 가능)"
   },
   // 수상 및 경력 데이터는 방문자/게스트에게도 항상 100% 정상 공개 표출
   awards: (typeof INITIAL_PORTFOLIO_DATA !== 'undefined' && INITIAL_PORTFOLIO_DATA.awards) ? INITIAL_PORTFOLIO_DATA.awards : [],
