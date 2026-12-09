@@ -2078,6 +2078,18 @@ const INITIAL_PORTFOLIO_DATA = {
   ],
   careers: [
     {
+      id: "career-2026-2",
+      year: "2026",
+      startYear: "2026",
+      period: "2026.10",
+      title: "국무조정실 주관 중앙행정기관 청년정책평가단 평가위원 위촉",
+      role: "중앙행정기관 청년정책평가단 평가위원",
+      category: "작가·대외·학술",
+      status: "ongoing",
+      impact: "국무조정실 주관 중앙행정기관 청년정책 추진 실적 및 실효성 평가위원 위촉 수행",
+      description: "국무조정실 주관 중앙행정기관 청년정책 추진 실적 및 실효성 평가위원 위촉 수행"
+    },
+    {
       id: "career-2026-1",
       year: "2026",
       startYear: "2026",
@@ -13247,10 +13259,10 @@ const GUEST_MASKED_PORTFOLIO = {
   portfolioDataVersion: 2,
   summary: {
     totalAwards: 23,
-    totalCareers: 16,
+    totalCareers: 17,
     highlightAwards: 8,
     activeCareers: 3,
-    notice: "🌟 김남현 수상 23건 및 주요 경력·TF 16건 포트폴리오 (열람 가능)"
+    notice: "🌟 김남현 수상 23건 및 주요 경력·TF 17건 포트폴리오 (열람 가능)"
   },
   // 수상 및 경력 데이터는 방문자/게스트에게도 항상 100% 정상 공개 표출
   awards: (typeof INITIAL_PORTFOLIO_DATA !== 'undefined' && INITIAL_PORTFOLIO_DATA.awards) ? INITIAL_PORTFOLIO_DATA.awards : [],
