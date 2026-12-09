@@ -1834,17 +1834,6 @@ const INITIAL_PORTFOLIO_DATA = {
       description: "양성평등 문화 확산 및 일상 속 성찰을 담은 산문 부문 우수작 선정"
     },
     {
-      id: "award-2026-2",
-      year: "2026",
-      period: "2026.03",
-      title: "제5기 화성시 청년정책협의체 위원 선정 (동탄 교육·참여·권리 분과장 역임)",
-      issuer: "화성시장 위촉",
-      category: "대외·공공·문학",
-      badge: "화성시장 위촉 · 분과장",
-      highlight: true,
-      description: "화성시 동탄권역 청년 교육·참여·권리 증진 정책 발굴 및 3분과장 리더십 수행"
-    },
-    {
       id: "award-2025-1",
       year: "2025",
       period: "2025.12",
@@ -2100,6 +2089,18 @@ const INITIAL_PORTFOLIO_DATA = {
       status: "completed",
       impact: "화성시 탄소중립지원센터 주관 시민 기후행동 탐사대 '화'팀 참여 및 지역 기후위기 대응·탄소중립 실천 탐사 프로젝트 완수",
       description: "화성시 탄소중립지원센터 주관 시민 기후행동 탐사대 '화'팀 참여 및 지역 기후위기 대응·탄소중립 실천 탐사 프로젝트 완수"
+    },
+    {
+      id: "career-2026-3",
+      year: "2026",
+      startYear: "2026",
+      period: "2026.03",
+      title: "제5기 화성시 청년정책협의체 위원 선정 (동탄 교육·참여·권리 분과장 역임)",
+      role: "화성시장 위촉 · 동탄 교육·참여·권리 분과장",
+      category: "작가·대외·학술",
+      status: "ongoing",
+      impact: "화성시 동탄권역 청년 교육·참여·권리 증진 정책 발굴 및 3분과장 리더십 수행 (화성시장 위촉)",
+      description: "화성시 동탄권역 청년 교육·참여·권리 증진 정책 발굴 및 3분과장 리더십 수행 (화성시장 위촉)"
     },
     {
       id: "career-brunch",
@@ -13282,11 +13283,11 @@ global.INITIAL_CALENDAR_EVENTS = INITIAL_CALENDAR_EVENTS;
 const GUEST_MASKED_PORTFOLIO = {
   portfolioDataVersion: 2,
   summary: {
-    totalAwards: 23,
-    totalCareers: 19,
+    totalAwards: 22,
+    totalCareers: 20,
     highlightAwards: 8,
-    activeCareers: 3,
-    notice: "🌟 김남현 수상 23건 및 주요 경력·TF 19건 포트폴리오 (열람 가능)"
+    activeCareers: 4,
+    notice: "🌟 김남현 수상 22건 및 주요 경력·TF 20건 포트폴리오 (열람 가능)"
   },
   // 수상 및 경력 데이터는 방문자/게스트에게도 항상 100% 정상 공개 표출
   awards: (typeof INITIAL_PORTFOLIO_DATA !== 'undefined' && INITIAL_PORTFOLIO_DATA.awards) ? INITIAL_PORTFOLIO_DATA.awards : [],
