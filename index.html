@@ -42,7 +42,7 @@
         });
       }
       // 3. 빌드 버전 검사를 통한 자동 1회 새로고침
-      var APP_VER = '20261209_portfolio_v1';
+      var APP_VER = '20261209_portfolio_v2';
       if (localStorage.getItem('portfolio_app_build') !== APP_VER) {
         localStorage.setItem('portfolio_app_build', APP_VER);
         if (!sessionStorage.getItem('build_updated')) {
@@ -94,7 +94,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 
   <!-- Custom CSS (Cache-Busted) -->
-  <link rel="stylesheet" href="css/style.css?v=20261209_v1">
+  <link rel="stylesheet" href="css/style.css?v=20261209_v2">
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col lg:flex-row antialiased selection:bg-amber-500 selection:text-slate-950 pb-24 lg:pb-0">
 
@@ -1012,8 +1012,8 @@
   </div>
 
   <!-- Static Seed Datasets & Core Application Script (Safe for file:// and http://) -->
-  <script src="js/data.js?v=20261209_v1"></script>
-  <script src="js/app.js?v=20261209_v1"></script>
+  <script src="js/data.js?v=20261209_v2"></script>
+  <script src="js/app.js?v=20261209_v2"></script>
   <!-- Floating Back to Top Button (Mobile Optimized) -->
   <button id="btn-back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="fixed bottom-20 right-4 w-10 h-10 rounded-full bg-slate-900/90 text-amber-400 border border-amber-500/40 shadow-2xl backdrop-blur-md flex items-center justify-center transition-all duration-300 opacity-0 pointer-events-none translate-y-4 z-20 lg:hidden cursor-pointer active:scale-90" title="맨 위로 이동">
     <i class="fa-solid fa-arrow-up text-xs"></i>

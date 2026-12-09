@@ -2114,6 +2114,18 @@ const INITIAL_PORTFOLIO_DATA = {
       description: "에세이 및 칼럼 741편 발행 · 매거진/작품 18집 · 독서노트 75편 · 구독자 223명 보유 ('아론 작가 멤버십' 운영)"
     },
     {
+      id: "career-2024-1",
+      year: "2024",
+      startYear: "2024",
+      period: "2024.04.01 ~ 2025.02.28 (11개월)",
+      title: "삼성전자 A-FAB기술팀 엔지니어 (11개월)",
+      role: "A-FAB기술팀 (A-FAB T/F · Engineer)",
+      category: "삼성전자 재직·직무",
+      status: "completed",
+      impact: "A-FAB TF 엔지니어로 메모리, Foundry 사업부 수율 분석 및 분석 자동화 시스템 개발 업무 수행",
+      description: "A-FAB TF 엔지니어로 메모리, Foundry 사업부 수율 분석 및 분석 자동화 시스템 개발 업무 수행"
+    },
+    {
       id: "career-2023-7",
       year: "2023",
       startYear: "2023",
@@ -2280,6 +2292,18 @@ const INITIAL_PORTFOLIO_DATA = {
       status: "completed",
       impact: "시각장애인 점자 도서 제작, 해외 의류 지원, 장애인 편의시설 점검 지도 제작 등 연간 100시간 이상 봉사 참여",
       description: "시각장애인 점자 도서 제작, 해외 의류 지원, 장애인 편의시설 점검 지도 제작 등 연간 100시간 이상 봉사 참여"
+    },
+    {
+      id: "career-2014-1",
+      year: "2014",
+      startYear: "2014",
+      period: "2014.03.27 ~ 2024.03.31 (10년 0개월)",
+      title: "삼성전자 Foundry Diffusion 기술팀 설비 엔지니어 (10년 0개월)",
+      role: "Foundry Diffusion 기술팀 (F1 ~ Engineer)",
+      category: "삼성전자 재직·직무",
+      status: "completed",
+      impact: "Foundry Diffusion 기술팀 설비 엔지니어로 Gas, Chemical 관련 유해화학물질 안전관리자 업무 수행 및 고압가스 안전관리 업무 수행, 설비 유지보수 및 생산 관리 업무 수행",
+      description: "Foundry Diffusion 기술팀 설비 엔지니어로 Gas, Chemical 관련 유해화학물질 안전관리자 업무 수행 및 고압가스 안전관리 업무 수행, 설비 유지보수 및 생산 관리 업무 수행"
     }
   ]
 };
@@ -13259,10 +13283,10 @@ const GUEST_MASKED_PORTFOLIO = {
   portfolioDataVersion: 2,
   summary: {
     totalAwards: 23,
-    totalCareers: 17,
+    totalCareers: 19,
     highlightAwards: 8,
     activeCareers: 3,
-    notice: "🌟 김남현 수상 23건 및 주요 경력·TF 17건 포트폴리오 (열람 가능)"
+    notice: "🌟 김남현 수상 23건 및 주요 경력·TF 19건 포트폴리오 (열람 가능)"
   },
   // 수상 및 경력 데이터는 방문자/게스트에게도 항상 100% 정상 공개 표출
   awards: (typeof INITIAL_PORTFOLIO_DATA !== 'undefined' && INITIAL_PORTFOLIO_DATA.awards) ? INITIAL_PORTFOLIO_DATA.awards : [],
