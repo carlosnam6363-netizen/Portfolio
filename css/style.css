@@ -1,4 +1,4 @@
-/* Custom Styles for Career & Work Dashboard — Editorial Shinmyungjo Theme */
+/* Custom Styles for Career & Work Dashboard — Malgun Gothic (맑은 고딕) Theme */
 
 :root {
   --primary: #3b82f6;
@@ -8,7 +8,7 @@
   --accent-amber: #f59e0b;
   --accent-rose: #f43f5e;
   --accent-emerald: #10b981;
-  --font-serif-kr: "신명조", "Shinmyungjo", "Nanum Myeongjo", "Gowun Batang", "HCR Batang", "AppleMyungjo", "Batang", Georgia, serif;
+  --font-sans-kr: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", Dotum, sans-serif;
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
 }
@@ -34,61 +34,50 @@ body:not(.is-admin) .admin-only {
   background: rgba(148, 163, 184, 0.48);
 }
 
-/* Global Shinmyungjo (신명조) Typography & Editorial Readability */
+/* Global Malgun Gothic (맑은 고딕) Typography & Crisp Readability */
 html,
 body,
 button,
 input,
 select,
 textarea {
-  font-family: var(--font-serif-kr);
+  font-family: var(--font-sans-kr);
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
 }
 
 body {
-  line-height: 1.68;
+  line-height: 1.6;
   color: #f1f5f9;
   background-image: radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.06), transparent 42%),
                     radial-gradient(circle at 85% 12%, rgba(245, 158, 11, 0.05), transparent 38%);
   background-attachment: fixed;
 }
 
-/* Tabular numbers for aligned dates & KPIs while harmonizing with Shinmyungjo */
+/* Crisp tabular numerals for aligned dates & KPIs in Malgun Gothic */
 .font-mono {
-  font-family: var(--font-serif-kr);
+  font-family: var(--font-sans-kr);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
-/* Korean Serif Typography Hierarchy & Natural Word Wrapping */
+/* Korean Gothic Typography Hierarchy & Natural Word Wrapping */
 h1, h2, h3, h4, h5, h6 {
   word-break: keep-all;
   overflow-wrap: break-word;
-  letter-spacing: -0.02em;
-  line-height: 1.38;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
 }
 
 p, li, td, th, span, div, .kr-text, .glass-panel {
   word-break: keep-all;
   overflow-wrap: break-word;
+  letter-spacing: -0.015em;
 }
 
 p, td {
-  line-height: 1.72;
-}
-
-/* Boost micro-text legibility for Korean serif strokes on dark backgrounds */
-.text-xs {
-  font-size: 0.8125rem; /* 13px instead of 12px for sharper serif legibility */
-  line-height: 1.62;
-}
-
-.text-sm {
-  font-size: 0.925rem; /* ~14.8px for comfortable reading */
-  line-height: 1.68;
+  line-height: 1.65;
 }
 
 /* iOS & Android Safe Area Inset Support */
@@ -104,11 +93,7 @@ p, td {
 /* Mobile responsive padding & touch optimizations */
 @media (max-width: 640px) {
   body {
-    font-size: 14px;
-  }
-  .text-xs {
-    font-size: 0.785rem;
-    line-height: 1.58;
+    font-size: 13.5px;
   }
   .glass-panel {
     border-radius: 1.15rem;
