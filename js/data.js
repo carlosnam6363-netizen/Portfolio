@@ -2079,6 +2079,18 @@ const INITIAL_PORTFOLIO_DATA = {
       description: "국무조정실 주관 중앙행정기관 청년정책 추진 실적 및 실효성 평가위원 위촉 수행"
     },
     {
+      id: "career-2026-4",
+      year: "2026",
+      startYear: "2026",
+      period: "2026.09 ~ 현재",
+      title: "국무조정실 온라인 청년참여단 활동",
+      role: "국무조정실 온라인 청년참여단",
+      category: "작가·대외·학술",
+      status: "ongoing",
+      impact: "국무조정실 온라인 청년참여단 활동, 정책 수립에 대한 청년 활동 수행",
+      description: "국무조정실 온라인 청년참여단 활동, 정책 수립에 대한 청년 활동 수행"
+    },
+    {
       id: "career-2026-1",
       year: "2026",
       startYear: "2026",
@@ -2305,6 +2317,140 @@ const INITIAL_PORTFOLIO_DATA = {
       status: "completed",
       impact: "Foundry Diffusion 기술팀 설비 엔지니어로 Gas, Chemical 관련 유해화학물질 안전관리자 업무 수행 및 고압가스 안전관리 업무 수행, 설비 유지보수 및 생산 관리 업무 수행",
       description: "Foundry Diffusion 기술팀 설비 엔지니어로 Gas, Chemical 관련 유해화학물질 안전관리자 업무 수행 및 고압가스 안전관리 업무 수행, 설비 유지보수 및 생산 관리 업무 수행"
+    }
+  ],
+  certifications: [
+    {
+      id: "cert-2026-1",
+      date: "2026-04-04",
+      displayDate: "2026년 4월 4일 토요일",
+      year: "2026",
+      name: "OPIC 2급",
+      category: "어학",
+      grade: "2급",
+      issuer: "ACTFL / 멀티캠퍼스",
+      highlight: false,
+      note: "영어 회화 공인 어학 자격 갱신 취득"
+    },
+    {
+      id: "cert-2023-2",
+      date: "2023-09-01",
+      displayDate: "2023년 9월 1일 금요일",
+      year: "2023",
+      name: "인간공학기사",
+      category: "국가기술자격",
+      grade: "기사",
+      issuer: "한국산업인력공단",
+      highlight: true,
+      note: "작업환경·인간공학 설계 및 산업안전보건 융합 전문 기사 자격"
+    },
+    {
+      id: "cert-2023-1",
+      date: "2023-06-09",
+      displayDate: "2023년 6월 9일 금요일",
+      year: "2023",
+      name: "산업안전기사",
+      category: "국가기술자격",
+      grade: "기사",
+      issuer: "한국산업인력공단",
+      highlight: true,
+      note: "사업장 안전보건 관리 및 재해예방 법정 기사 자격"
+    },
+    {
+      id: "cert-2022-1",
+      date: "2022-03-09",
+      displayDate: "2022년 3월 9일 수요일",
+      year: "2022",
+      name: "OPIC 2급",
+      category: "어학",
+      grade: "2급",
+      issuer: "ACTFL / 멀티캠퍼스",
+      highlight: false,
+      note: "영어 회화 공인 어학 등급 향상 (3급 ➔ 2급)"
+    },
+    {
+      id: "cert-2021-4",
+      date: "2021-12-24",
+      displayDate: "2021년 12월 24일 금요일",
+      year: "2021",
+      name: "가스산업기사",
+      category: "국가기술자격",
+      grade: "산업기사",
+      issuer: "한국산업인력공단",
+      highlight: true,
+      note: "고압가스 안전관리 및 반도체 Gas 설비 직무 핵심 자격"
+    },
+    {
+      id: "cert-2021-3",
+      date: "2021-10-29",
+      displayDate: "2021년 10월 29일 금요일",
+      year: "2021",
+      name: "DS CERTIFICATE IM",
+      category: "사내·SW 인증",
+      grade: "IM",
+      issuer: "삼성전자 DS부문",
+      highlight: false,
+      note: "삼성전자 DS부문 데이터 사이언스·SW 역량 인증 (Intermediate)"
+    },
+    {
+      id: "cert-2021-2",
+      date: "2021-10-01",
+      displayDate: "2021년 10월 1일 금요일",
+      year: "2021",
+      name: "위험물 기능장",
+      category: "국가기술자격",
+      grade: "기능장",
+      issuer: "한국산업인력공단",
+      highlight: true,
+      note: "업무 연관도 高 관련, 자격 수당 해당"
+    },
+    {
+      id: "cert-2021-1",
+      date: "2021-02-21",
+      displayDate: "2021년 2월 21일 일요일",
+      year: "2021",
+      name: "OPIC 3급",
+      category: "어학",
+      grade: "3급",
+      issuer: "ACTFL / 멀티캠퍼스",
+      highlight: false,
+      note: "공인 영어 말하기 평가 OPIc 3급 취득"
+    },
+    {
+      id: "cert-2020-1",
+      date: "2020-12-31",
+      displayDate: "2020년 12월 31일 목요일",
+      year: "2020",
+      name: "직업상담사 2급",
+      category: "국가기술자격",
+      grade: "서비스 2급",
+      issuer: "한국산업인력공단",
+      highlight: false,
+      note: "국가기술자격 진로·커리어·상담 전문 자격"
+    },
+    {
+      id: "cert-2013-1",
+      date: "2013-07-19",
+      displayDate: "2013년 7월 19일 금요일",
+      year: "2013",
+      name: "전기기능사",
+      category: "국가기술자격",
+      grade: "기능사",
+      issuer: "한국산업인력공단",
+      highlight: false,
+      note: "전기 설비 운용 및 유지보수 기초 기술 자격"
+    },
+    {
+      id: "cert-2011-1",
+      date: "2011-07-01",
+      displayDate: "2011년 7월 1일 금요일",
+      year: "2011",
+      name: "승강기기능사",
+      category: "국가기술자격",
+      grade: "기능사",
+      issuer: "한국산업인력공단",
+      highlight: false,
+      note: "승강기 기계·전기 설비 점검 및 유지관리 기술 자격"
     }
   ]
 };
@@ -13284,14 +13430,16 @@ const GUEST_MASKED_PORTFOLIO = {
   portfolioDataVersion: 2,
   summary: {
     totalAwards: 22,
-    totalCareers: 20,
-    highlightAwards: 8,
-    activeCareers: 4,
-    notice: "🌟 김남현 수상 22건 및 주요 경력·TF 20건 포트폴리오 (열람 가능)"
+    totalCareers: 21,
+    totalCertifications: 11,
+    highlightAwards: 7,
+    activeCareers: 5,
+    notice: "🌟 김남현 수상 22건 · 주요 경력 21건 · 보유 자격 11건 포트폴리오 (열람 가능)"
   },
-  // 수상 및 경력 데이터는 방문자/게스트에게도 항상 100% 정상 공개 표출
+  // 수상·경력·자격 데이터는 방문자/게스트에게도 항상 100% 정상 공개 표출
   awards: (typeof INITIAL_PORTFOLIO_DATA !== 'undefined' && INITIAL_PORTFOLIO_DATA.awards) ? INITIAL_PORTFOLIO_DATA.awards : [],
   careers: (typeof INITIAL_PORTFOLIO_DATA !== 'undefined' && INITIAL_PORTFOLIO_DATA.careers) ? INITIAL_PORTFOLIO_DATA.careers : [],
+  certifications: (typeof INITIAL_PORTFOLIO_DATA !== 'undefined' && INITIAL_PORTFOLIO_DATA.certifications) ? INITIAL_PORTFOLIO_DATA.certifications : [],
   radarData: (typeof INITIAL_PORTFOLIO_DATA !== 'undefined' && INITIAL_PORTFOLIO_DATA.radarData) ? INITIAL_PORTFOLIO_DATA.radarData : null
 };
 

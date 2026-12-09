@@ -42,7 +42,7 @@
         });
       }
       // 3. 빌드 버전 검사를 통한 자동 1회 새로고침
-      var APP_VER = '20261209_portfolio_v3';
+      var APP_VER = '20261209_portfolio_v4';
       if (localStorage.getItem('portfolio_app_build') !== APP_VER) {
         localStorage.setItem('portfolio_app_build', APP_VER);
         if (!sessionStorage.getItem('build_updated')) {
@@ -64,6 +64,10 @@
       darkMode: 'class',
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['"신명조"', '"Shinmyungjo"', '"Nanum Myeongjo"', '"Gowun Batang"', '"HCR Batang"', '"AppleMyungjo"', '"Batang"', 'Georgia', 'serif'],
+            serif: ['"신명조"', '"Shinmyungjo"', '"Nanum Myeongjo"', '"Gowun Batang"', '"HCR Batang"', '"AppleMyungjo"', '"Batang"', 'Georgia', 'serif']
+          },
           colors: {
             brand: {
               50: '#eff6ff',
@@ -76,6 +80,11 @@
       }
     }
   </script>
+
+  <!-- Korean Serif Web Fonts (신명조 / 나눔명조 / 고운바탕) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
 
   <!-- FontAwesome 6 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -94,7 +103,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 
   <!-- Custom CSS (Cache-Busted) -->
-  <link rel="stylesheet" href="css/style.css?v=20261209_v3">
+  <link rel="stylesheet" href="css/style.css?v=20261209_v4">
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col lg:flex-row antialiased selection:bg-amber-500 selection:text-slate-950 pb-24 lg:pb-0">
 
@@ -119,7 +128,7 @@
 
       <!-- Navigation Header with Tab Order Button -->
       <div class="flex items-center justify-between px-2.5 py-1.5 mb-2">
-        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">포트폴리오 4대 탭</span>
+        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">포트폴리오 5대 탭</span>
         <div class="flex items-center gap-1.5">
           <button onclick="window.app.openBackupRestoreModal()" class="text-[11px] text-emerald-400 hover:text-emerald-300 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-emerald-500/10 border border-emerald-500/20 transition font-medium cursor-pointer" title="데이터 전체 백업 및 복원">
             <i class="fa-solid fa-cloud-arrow-down text-[10px]"></i>
@@ -199,7 +208,7 @@
   <!-- ========================================================================= -->
   <!-- Main Viewport Container -->
   <!-- ========================================================================= -->
-  <main class="flex-1 min-w-0 p-4 sm:p-8 max-w-7xl mx-auto w-full">
+  <main class="flex-1 min-w-0 p-4 sm:p-7 lg:p-10 max-w-7xl mx-auto w-full">
     
     <!-- Tab Section 1: 포트폴리오 종합 대시보드 -->
     <section id="tab-content-overview" class="tab-section"></section>
@@ -212,6 +221,9 @@
 
     <!-- Tab Section 4: 수상 내역 & 주요 경력 포트폴리오 -->
     <section id="tab-content-portfolio" class="tab-section hidden"></section>
+
+    <!-- Tab Section 5: 자격 관리 대시보드 -->
+    <section id="tab-content-certifications" class="tab-section hidden"></section>
 
     <!-- Unused Legacy Sections Kept Hidden for Safe DOM Reference -->
     <section id="tab-content-english" class="tab-section hidden"></section>
@@ -228,7 +240,7 @@
   <!-- ========================================================================= -->
   <!-- Mobile Bottom Navigation Bar (Dynamic) -->
   <!-- ========================================================================= -->
-  <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 left-0 right-0 bg-slate-900/95 border-t border-slate-800 backdrop-blur-xl z-30 flex items-center py-1.5 px-2 overflow-x-auto gap-1">
+  <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 left-0 right-0 bg-slate-950/95 border-t border-slate-800/90 backdrop-blur-xl z-30 grid grid-cols-6 items-center py-1.5 px-1.5 gap-0.5">
     <!-- Rendered dynamically by window.app.renderNavigation() -->
   </nav>
 
@@ -1012,8 +1024,8 @@
   </div>
 
   <!-- Static Seed Datasets & Core Application Script (Safe for file:// and http://) -->
-  <script src="js/data.js?v=20261209_v3"></script>
-  <script src="js/app.js?v=20261209_v3"></script>
+  <script src="js/data.js?v=20261209_v4"></script>
+  <script src="js/app.js?v=20261209_v4"></script>
   <!-- Floating Back to Top Button (Mobile Optimized) -->
   <button id="btn-back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="fixed bottom-20 right-4 w-10 h-10 rounded-full bg-slate-900/90 text-amber-400 border border-amber-500/40 shadow-2xl backdrop-blur-md flex items-center justify-center transition-all duration-300 opacity-0 pointer-events-none translate-y-4 z-20 lg:hidden cursor-pointer active:scale-90" title="맨 위로 이동">
     <i class="fa-solid fa-arrow-up text-xs"></i>

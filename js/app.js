@@ -180,6 +180,17 @@ class SyncManager {
             }
           });
         }
+        if (!upgradedPortfolio.certifications || !Array.isArray(upgradedPortfolio.certifications) || upgradedPortfolio.certifications.length === 0) {
+          upgradedPortfolio.certifications = JSON.parse(JSON.stringify(INITIAL_PORTFOLIO_DATA.certifications || []));
+        } else {
+          const existingCertIds = new Set(upgradedPortfolio.certifications.map(c => c.id));
+          (INITIAL_PORTFOLIO_DATA.certifications || []).forEach(defaultCert => {
+            if (!existingCertIds.has(defaultCert.id)) {
+              upgradedPortfolio.certifications.push(JSON.parse(JSON.stringify(defaultCert)));
+              existingCertIds.add(defaultCert.id);
+            }
+          });
+        }
 
         // 6. Inbody: 사용자 인바디 측정 기록 전수 보존
         let upgradedInbody = parsed.inbody;
@@ -520,13 +531,16 @@ const TAB_CATEGORIES = [
 
 const TAB_REGISTRY = [
   // 🌟 항상 최상단 헤더 버튼에 연결되는 포트폴리오 종합 대시보드 (HOME)
-  { id: 'overview', name: '포트폴리오 대시보드', shortName: '대시보드', icon: 'fa-award', color: 'text-amber-400', badge: 'HOME', badgeClass: 'bg-sky-500/20 text-sky-300', category: 'etc', categoryName: '홈 요약' },
+  { id: 'overview', name: '포트폴리오 대시보드', shortName: '홈', icon: 'fa-award', color: 'text-amber-400', badge: 'HOME', badgeClass: 'bg-sky-500/20 text-sky-300', category: 'etc', categoryName: '홈 요약' },
 
-  // 요청하신 4대 핵심 탭
+  // 포트폴리오 & 아카이브 (3대 탭)
+  { id: 'careers', name: '주요 경력 & TF', shortName: '경력', icon: 'fa-briefcase', color: 'text-emerald-400', badge: '21건', badgeClass: 'bg-emerald-500/20 text-emerald-400', isPortfolio: true, category: 'career', categoryName: '포트폴리오 & 아카이브' },
+  { id: 'awards', name: '수상 내역 관리', shortName: '수상', icon: 'fa-trophy', color: 'text-amber-400', badge: '22건', badgeClass: 'bg-amber-500/20 text-amber-400', isPortfolio: true, category: 'career', categoryName: '포트폴리오 & 아카이브' },
+  { id: 'certifications', name: '자격 관리', shortName: '자격', icon: 'fa-certificate', color: 'text-cyan-400', badge: '11건', badgeClass: 'bg-cyan-500/20 text-cyan-300', category: 'career', categoryName: '포트폴리오 & 아카이브' },
+
+  // 퍼스널 브랜딩 (2대 탭)
   { id: 'sns', name: 'SNS & 브랜딩', shortName: 'SNS', icon: 'fa-share-nodes', color: 'text-pink-400', badge: '3대 채널', badgeClass: 'bg-pink-500/20 text-pink-400', category: 'hobby', categoryName: '퍼스널 브랜딩' },
-  { id: 'contest', name: '공모전 & 아이디어', shortName: '공모전', icon: 'fa-lightbulb', color: 'text-amber-400', badge: '42선', badgeClass: 'bg-amber-500/20 text-amber-300', category: 'career', categoryName: '포트폴리오 & 아카이브' },
-  { id: 'careers', name: '주요 경력 & TF', shortName: '경력', icon: 'fa-briefcase', color: 'text-emerald-400', badge: '20건', badgeClass: 'bg-emerald-500/20 text-emerald-400', isPortfolio: true, category: 'career', categoryName: '포트폴리오 & 아카이브' },
-  { id: 'awards', name: '수상 내역 관리', shortName: '수상', icon: 'fa-trophy', color: 'text-amber-400', badge: '22건', badgeClass: 'bg-amber-500/20 text-amber-400', isPortfolio: true, category: 'career', categoryName: '포트폴리오 & 아카이브' }
+  { id: 'contest', name: '공모전 & 아이디어', shortName: '공모전', icon: 'fa-lightbulb', color: 'text-amber-400', badge: '42선', badgeClass: 'bg-amber-500/20 text-amber-300', category: 'hobby', categoryName: '퍼스널 브랜딩' }
 ];
 
 const DEFAULT_TAB_ORDER = TAB_REGISTRY.map(t => t.id);
@@ -1173,6 +1187,9 @@ let state = {
   awardFilter: 'all',
   careerFilter: 'all',
   portfolioSearch: '',
+  certFilter: 'all',
+  certSearch: '',
+  certSort: 'desc', // 'desc' | 'asc'
   currentQuestionIndex: 0,
   flashcardCategoryFilter: 'all', // 'all', 'practice', 'exam', 'mastered', 'unmastered'
   flashcardDetailFilter: 'all', // 'all' or specific chapter/year
@@ -1271,13 +1288,13 @@ function renderNavigation() {
     const filterChipsHtml = `
       <div class="grid grid-cols-3 gap-1 p-1 bg-slate-900/90 rounded-xl border border-slate-800 mb-3 text-[10px]">
         <button onclick="window.app.setNavCategoryFilter('all')" class="py-1 px-1 rounded-lg font-bold transition text-center cursor-pointer ${catFilter === 'all' ? 'bg-sky-500 text-white shadow-sm' : 'text-slate-400 hover:text-white'}">
-          전체 (4)
+          전체 (5)
         </button>
         <button onclick="window.app.setNavCategoryFilter('career')" class="py-1 px-1 rounded-lg font-bold transition text-center truncate cursor-pointer ${catFilter === 'career' ? 'bg-amber-500 text-slate-950 font-black shadow-sm' : 'text-slate-400 hover:text-amber-300'}" title="포트폴리오 & 아카이브">
           🏆 포트폴리오
         </button>
         <button onclick="window.app.setNavCategoryFilter('hobby')" class="py-1 px-1 rounded-lg font-bold transition text-center truncate cursor-pointer ${catFilter === 'hobby' ? 'bg-pink-500 text-white shadow-sm' : 'text-slate-400 hover:text-pink-300'}" title="퍼스널 브랜딩">
-          📊 SNS 브랜딩
+          ✨ 퍼스널브랜딩
         </button>
       </div>
     `;
@@ -1302,9 +1319,16 @@ function renderNavigation() {
           ? 'nav-tab-active text-sky-400 bg-sky-500/15 font-bold border border-sky-500/30 shadow-sm'
           : 'text-slate-400 hover:text-white hover:bg-slate-800/60 font-medium';
         
+        let liveBadge = tabDef.badge;
+        if (tabDef.id === 'careers' && state.portfolio && state.portfolio.careers) liveBadge = `${state.portfolio.careers.length}건`;
+        if (tabDef.id === 'awards' && state.portfolio && state.portfolio.awards) liveBadge = `${state.portfolio.awards.length}건`;
+        if (tabDef.id === 'certifications') {
+          const certsLen = (state.portfolio && state.portfolio.certifications) ? state.portfolio.certifications.length : (INITIAL_PORTFOLIO_DATA.certifications || []).length;
+          liveBadge = `${certsLen}건`;
+        }
         let badgeHtml = '';
-        if (tabDef.badge) {
-          badgeHtml = `<span class="text-[9px] px-1.5 py-0.5 rounded font-bold ${tabDef.badgeClass || 'bg-slate-800 text-slate-300'}">${tabDef.badge}</span>`;
+        if (liveBadge) {
+          badgeHtml = `<span id="nav-badge-${tabDef.id}" class="text-[10px] px-1.5 py-0.5 rounded font-bold font-mono ${tabDef.badgeClass || 'bg-slate-800 text-slate-300'}">${liveBadge}</span>`;
         }
 
         const clickHandler = tabDef.isPortfolio
@@ -1382,10 +1406,11 @@ function renderNavigation() {
         : (tabDef.id === 'sns') ? 'text-pink-300 bg-pink-500/20 border-pink-500/40'
         : (tabDef.id === 'contest') ? 'text-amber-300 bg-amber-500/20 border-amber-500/40'
         : (tabDef.id === 'careers') ? 'text-emerald-300 bg-emerald-500/20 border-emerald-500/40'
+        : (tabDef.id === 'certifications') ? 'text-cyan-300 bg-cyan-500/20 border-cyan-500/40'
         : 'text-sky-300 bg-sky-500/20 border-sky-500/40';
 
       const activeClass = isActive
-        ? `mobile-tab-active font-extrabold ${activeColor} border shadow-sm`
+        ? `mobile-tab-active font-bold ${activeColor} border shadow-sm`
         : 'text-slate-400 font-medium hover:text-slate-200 border border-transparent';
 
       const clickHandler = (tabDef.id === 'overview')
@@ -1394,13 +1419,13 @@ function renderNavigation() {
         ? `window.app.openPortfolioTab('${tabDef.id}')`
         : `window.app.switchTab('${tabDef.id}')`;
 
-      const displayName = (tabDef.id === 'overview') ? '홈·종합' : tabDef.shortName;
+      const displayName = (tabDef.id === 'overview') ? '홈' : tabDef.shortName;
       const displayIcon = (tabDef.id === 'overview') ? 'fa-award' : tabDef.icon;
 
       return `
-        <button data-mobile-tab="${tabDef.id}" onclick="${clickHandler}" class="mobile-nav-btn flex-1 flex flex-col items-center justify-center gap-1 text-[10px] sm:text-[11px] py-1.5 px-0.5 rounded-xl transition-all relative cursor-pointer ${activeClass}">
-          <i class="fa-solid ${displayIcon} text-sm sm:text-base transition-transform ${isActive ? 'scale-110 ' + tabDef.color : 'text-slate-400'}"></i>
-          <span class="truncate max-w-[58px] tracking-tight font-semibold">${displayName}</span>
+        <button data-mobile-tab="${tabDef.id}" onclick="${clickHandler}" class="mobile-nav-btn flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-[11px] py-1.5 px-0.5 rounded-xl transition-all relative cursor-pointer ${activeClass}">
+          <i class="fa-solid ${displayIcon} text-sm transition-transform ${isActive ? 'scale-110 ' + tabDef.color : 'text-slate-400'}"></i>
+          <span class="truncate max-w-full tracking-tight font-semibold">${displayName}</span>
         </button>
       `;
     }).join('');
@@ -1766,6 +1791,9 @@ function renderCurrentTab() {
     case 'inbody':
       renderInbodyTab();
       break;
+    case 'certifications':
+      renderCertificationsTab();
+      break;
     case 'awards':
     case 'careers':
     case 'portfolio':
@@ -1787,6 +1815,7 @@ function renderOverviewTab() {
   const pData = state.portfolio || INITIAL_PORTFOLIO_DATA;
   const awards = (pData.awards && pData.awards.length > 0) ? pData.awards : INITIAL_PORTFOLIO_DATA.awards;
   const careers = (pData.careers && pData.careers.length > 0) ? pData.careers : INITIAL_PORTFOLIO_DATA.careers;
+  const certifications = (pData.certifications && pData.certifications.length > 0) ? pData.certifications : (INITIAL_PORTFOLIO_DATA.certifications || []);
 
   const cData = state.contest || state.contests || INITIAL_CONTEST_DATA;
   const contestEntries = (cData.entries && cData.entries.length > 0) ? cData.entries : INITIAL_CONTEST_DATA.entries;
@@ -1820,7 +1849,7 @@ function renderOverviewTab() {
             반도체·안전 엔지니어링 & 창작·브랜딩 통합 아카이브
           </h1>
           <p class="text-xs sm:text-sm text-slate-300 mt-2 max-w-3xl leading-relaxed">
-            <b>SNS & 브랜딩 3대 채널 요약</b>, <b>공모전 & 아이디어(${contestEntries.length}선)</b>, <b>주요 경력 & TF(${careers.length}건)</b>, <b>수상 내역 관리(${awards.length}건)</b>를 독립된 포트폴리오 허브에서 한눈에 조망합니다.
+            <b>주요 경력 & TF(${careers.length}건)</b>, <b>수상 내역(${awards.length}건)</b>, <b>자격 관리(${certifications.length}건)</b>와 퍼스널 브랜딩(<b>SNS 3대 채널 · 공모전 ${contestEntries.length}선</b>)을 한눈에 조망합니다.
           </p>
         </div>
 
@@ -1835,73 +1864,80 @@ function renderOverviewTab() {
       </div>
     </div>
 
-    <!-- 4 Core Tabs KPI Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-6 sm:mb-8">
-      <!-- 1. SNS & 브랜딩 -->
-      <div onclick="window.app.switchTab('sns')" class="glass-panel rounded-2xl p-3.5 sm:p-5 border border-pink-500/40 bg-gradient-to-br from-slate-900 to-pink-950/20 hover:border-pink-400 active:scale-[0.98] transition-all cursor-pointer group shadow-lg">
+    <!-- 5 Core Tabs KPI Cards (포트폴리오 3 + 퍼스널 브랜딩 2) -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-7 sm:mb-9">
+      <!-- 1. 주요 경력 & TF -->
+      <div onclick="window.app.openPortfolioTab('careers')" class="glass-panel rounded-2xl p-4 sm:p-5 border border-emerald-500/40 bg-gradient-to-br from-slate-900 to-emerald-950/20 hover:border-emerald-400 active:scale-[0.98] transition-all cursor-pointer group shadow-lg flex flex-col justify-between">
         <div class="flex items-center justify-between mb-3">
-          <span class="px-2.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 text-[11px] font-bold border border-pink-500/30">
-            1. SNS & 브랜딩
-          </span>
-          <i class="fa-solid fa-share-nodes text-pink-400 text-lg group-hover:scale-110 transition"></i>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-500/30">주요 경력</span>
+          <i class="fa-solid fa-briefcase text-emerald-400 text-base group-hover:scale-110 transition"></i>
         </div>
-        <div class="text-2xl font-black text-white font-mono">
-          ${brunchPosts.toLocaleString()}<span class="text-xs font-normal text-slate-400"> 편 발행 (브런치)</span>
+        <div class="text-2xl sm:text-[26px] font-bold text-white font-mono leading-tight">
+          ${careers.length}<span class="text-xs font-normal text-slate-400 font-sans ml-1">건</span>
         </div>
-        <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-          <span>브런치 구독자 <b class="text-emerald-300">${brunchFollowers.toLocaleString()}명</b></span>
-          <span class="text-pink-400 font-bold flex items-center gap-1">요약 보기 <i class="fa-solid fa-chevron-right text-[9px]"></i></span>
+        <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+          <span class="truncate pr-1">삼성 10년+ · TF</span>
+          <span class="text-emerald-400 font-bold flex-shrink-0 flex items-center gap-0.5">보기 <i class="fa-solid fa-chevron-right text-[9px]"></i></span>
         </div>
       </div>
 
-      <!-- 2. 공모전 & 아이디어 -->
-      <div onclick="window.app.switchTab('contest')" class="glass-panel rounded-2xl p-3.5 sm:p-5 border border-amber-500/40 bg-gradient-to-br from-slate-900 to-amber-950/20 hover:border-amber-400 active:scale-[0.98] transition-all cursor-pointer group shadow-lg">
+      <!-- 2. 수상 내역 관리 -->
+      <div onclick="window.app.openPortfolioTab('awards')" class="glass-panel rounded-2xl p-4 sm:p-5 border border-sky-500/40 bg-gradient-to-br from-slate-900 to-sky-950/20 hover:border-sky-400 active:scale-[0.98] transition-all cursor-pointer group shadow-lg flex flex-col justify-between">
         <div class="flex items-center justify-between mb-3">
-          <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold border border-amber-500/30">
-            2. 공모전 & 아이디어
-          </span>
-          <i class="fa-solid fa-lightbulb text-amber-400 text-lg group-hover:scale-110 transition"></i>
+          <span class="px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-xs font-bold border border-sky-500/30">수상 내역</span>
+          <i class="fa-solid fa-trophy text-sky-400 text-base group-hover:scale-110 transition"></i>
         </div>
-        <div class="text-2xl font-black text-white font-mono">
-          ${contestEntries.length}<span class="text-xs font-normal text-slate-400"> 건 출품 아카이브</span>
+        <div class="text-2xl sm:text-[26px] font-bold text-white font-mono leading-tight">
+          ${awards.length}<span class="text-xs font-normal text-slate-400 font-sans ml-1">건</span>
         </div>
-        <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-          <span>수상·선정 <b class="text-amber-300">${awardedContests.length}건</b> 완료</span>
-          <span class="text-amber-400 font-bold flex items-center gap-1">아카이브 <i class="fa-solid fa-chevron-right text-[9px]"></i></span>
+        <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+          <span class="truncate pr-1">국방위원장·총장상</span>
+          <span class="text-sky-400 font-bold flex-shrink-0 flex items-center gap-0.5">보기 <i class="fa-solid fa-chevron-right text-[9px]"></i></span>
         </div>
       </div>
 
-      <!-- 3. 주요 경력 & TF -->
-      <div onclick="window.app.openPortfolioTab('careers')" class="glass-panel rounded-2xl p-3.5 sm:p-5 border border-emerald-500/40 bg-gradient-to-br from-slate-900 to-emerald-950/20 hover:border-emerald-400 active:scale-[0.98] transition-all cursor-pointer group shadow-lg">
+      <!-- 3. 자격 관리 (NEW) -->
+      <div onclick="window.app.switchTab('certifications')" class="glass-panel rounded-2xl p-4 sm:p-5 border border-cyan-500/40 bg-gradient-to-br from-slate-900 to-cyan-950/20 hover:border-cyan-400 active:scale-[0.98] transition-all cursor-pointer group shadow-lg flex flex-col justify-between">
         <div class="flex items-center justify-between mb-3">
-          <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold border border-emerald-500/30">
-            3. 주요 경력 & TF
-          </span>
-          <i class="fa-solid fa-briefcase text-emerald-400 text-lg group-hover:scale-110 transition"></i>
+          <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-bold border border-cyan-500/30">자격 관리</span>
+          <i class="fa-solid fa-certificate text-cyan-400 text-base group-hover:scale-110 transition"></i>
         </div>
-        <div class="text-2xl font-black text-white font-mono">
-          ${careers.length}<span class="text-xs font-normal text-slate-400"> 건 핵심 이력</span>
+        <div class="text-2xl sm:text-[26px] font-bold text-white font-mono leading-tight">
+          ${certifications.length}<span class="text-xs font-normal text-slate-400 font-sans ml-1">건</span>
         </div>
-        <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-          <span>SSIT 교수추천 · 기능장 7명 배출</span>
-          <span class="text-emerald-400 font-bold flex items-center gap-1">경력 보기 <i class="fa-solid fa-chevron-right text-[9px]"></i></span>
+        <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+          <span class="truncate pr-1">위험물기능장·기사</span>
+          <span class="text-cyan-400 font-bold flex-shrink-0 flex items-center gap-0.5">보기 <i class="fa-solid fa-chevron-right text-[9px]"></i></span>
         </div>
       </div>
 
-      <!-- 4. 수상 내역 관리 -->
-      <div onclick="window.app.openPortfolioTab('awards')" class="glass-panel rounded-2xl p-3.5 sm:p-5 border border-sky-500/40 bg-gradient-to-br from-slate-900 to-sky-950/20 hover:border-sky-400 active:scale-[0.98] transition-all cursor-pointer group shadow-lg">
+      <!-- 4. SNS & 브랜딩 -->
+      <div onclick="window.app.switchTab('sns')" class="glass-panel rounded-2xl p-4 sm:p-5 border border-pink-500/40 bg-gradient-to-br from-slate-900 to-pink-950/20 hover:border-pink-400 active:scale-[0.98] transition-all cursor-pointer group shadow-lg flex flex-col justify-between">
         <div class="flex items-center justify-between mb-3">
-          <span class="px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[11px] font-bold border border-sky-500/30">
-            4. 수상 내역 관리
-          </span>
-          <i class="fa-solid fa-trophy text-sky-400 text-lg group-hover:scale-110 transition"></i>
+          <span class="px-2.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 text-xs font-bold border border-pink-500/30">SNS 브랜딩</span>
+          <i class="fa-solid fa-share-nodes text-pink-400 text-base group-hover:scale-110 transition"></i>
         </div>
-        <div class="text-2xl font-black text-white font-mono">
-          ${awards.length}<span class="text-xs font-normal text-slate-400"> 건 사내외 표창</span>
+        <div class="text-2xl sm:text-[26px] font-bold text-white font-mono leading-tight">
+          ${brunchPosts.toLocaleString()}<span class="text-xs font-normal text-slate-400 font-sans ml-1">편</span>
         </div>
-        <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-          <span>국회 국방위원장상 · 방통대 총장상</span>
-          <span class="text-sky-400 font-bold flex items-center gap-1">수상 보기 <i class="fa-solid fa-chevron-right text-[9px]"></i></span>
+        <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+          <span class="truncate pr-1">구독자 <b class="text-emerald-300">${brunchFollowers.toLocaleString()}명</b></span>
+          <span class="text-pink-400 font-bold flex-shrink-0 flex items-center gap-0.5">보기 <i class="fa-solid fa-chevron-right text-[9px]"></i></span>
+        </div>
+      </div>
+
+      <!-- 5. 공모전 & 아이디어 (퍼스널 브랜딩) -->
+      <div onclick="window.app.switchTab('contest')" class="col-span-2 md:col-span-1 glass-panel rounded-2xl p-4 sm:p-5 border border-amber-500/40 bg-gradient-to-br from-slate-900 to-amber-950/20 hover:border-amber-400 active:scale-[0.98] transition-all cursor-pointer group shadow-lg flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-3">
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-500/30">공모전·아이디어</span>
+          <i class="fa-solid fa-lightbulb text-amber-400 text-base group-hover:scale-110 transition"></i>
+        </div>
+        <div class="text-2xl sm:text-[26px] font-bold text-white font-mono leading-tight">
+          ${contestEntries.length}<span class="text-xs font-normal text-slate-400 font-sans ml-1">선</span>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+          <span class="truncate pr-1">수상·선정 <b class="text-amber-300">${awardedContests.length}건</b></span>
+          <span class="text-amber-400 font-bold flex-shrink-0 flex items-center gap-0.5">보기 <i class="fa-solid fa-chevron-right text-[9px]"></i></span>
         </div>
       </div>
     </div>
@@ -9243,7 +9279,7 @@ function renderExcelExportHubView() {
               대시보드 전 데이터 엑셀(Excel) 추출 & 백업
             </h1>
             <p class="text-sm text-slate-300 mt-2 max-w-2xl leading-relaxed">
-              현재까지 구축한 <b>학사·자격증 시험, 밴드 합주, 에너지관리기사 41일 플랜, 사내외 수상(22건), 주요 경력(20건), 산티아고 순례길, SNS 브랜딩, 체구 감량/인바디 데이터</b>를 원클릭으로 정돈된 엑셀(.xlsx) 파일로 내보냅니다.
+              현재까지 구축한 <b>학사·자격증 시험, 밴드 합주, 에너지관리기사 41일 플랜, 사내외 수상(22건), 주요 경력(21건), 산티아고 순례길, SNS 브랜딩, 체구 감량/인바디 데이터</b>를 원클릭으로 정돈된 엑셀(.xlsx) 파일로 내보냅니다.
             </p>
           </div>
 
@@ -9346,7 +9382,7 @@ function renderExcelExportHubView() {
                 </div>
                 <span class="text-xs font-mono font-bold text-slate-400">${careers.length}건 등록</span>
               </div>
-              <h3 class="text-sm font-bold text-white mb-1">주요 경력 & TF 활동 (20건)</h3>
+              <h3 class="text-sm font-bold text-white mb-1">주요 경력 & TF 활동 (21건)</h3>
               <p class="text-xs text-slate-400 mb-4">삼성전자 사내 TF, 위험물관리자, 화성시 분과장 등</p>
             </div>
             <button onclick="window.app.exportCategoryToExcel('careers')" class="w-full py-2 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
@@ -9454,7 +9490,7 @@ function renderExcelExportHubView() {
                 <td class="py-2 px-3 text-right font-mono text-emerald-400">XLSX / CSV</td>
               </tr>
               <tr class="hover:bg-slate-800/40">
-                <td class="py-2 px-3 font-bold text-emerald-400">5. 주요경력_20건</td>
+                <td class="py-2 px-3 font-bold text-emerald-400">5. 주요경력_21건</td>
                 <td class="py-2 px-3">${careers.length}건</td>
                 <td class="py-2 px-3 text-slate-400">기간, 역할/직책, 프로젝트명, 전문분야, 진행상태, 핵심성과</td>
                 <td class="py-2 px-3 text-right font-mono text-emerald-400">XLSX / CSV</td>
@@ -11090,6 +11126,239 @@ function renderInbodyTab() {
 }
 
 
+// ==========================================================================
+// Certifications Management Tab (자격 관리 탭) 🏅
+// ==========================================================================
+function renderCertificationsTab() {
+  const container = document.getElementById('tab-content-certifications');
+  if (!container) return;
+
+  const pData = state.portfolio || INITIAL_PORTFOLIO_DATA;
+  const certs = (pData.certifications && pData.certifications.length > 0)
+    ? pData.certifications
+    : (INITIAL_PORTFOLIO_DATA.certifications || []);
+
+  const catFilter = state.certFilter || 'all';
+  const sortOrder = state.certSort || 'desc';
+  const query = (state.certSearch || '').trim().toLowerCase();
+
+  const filtered = certs
+    .filter(c => {
+      const matchCat = catFilter === 'all' || c.category === catFilter;
+      const matchQuery = !query || [c.name, c.displayDate, c.date, c.category, c.grade, c.issuer, c.note]
+        .filter(Boolean).join(' ').toLowerCase().includes(query);
+      return matchCat && matchQuery;
+    })
+    .sort((a, b) => {
+      const da = a.date || '';
+      const db = b.date || '';
+      return sortOrder === 'desc' ? db.localeCompare(da) : da.localeCompare(db);
+    });
+
+  const nationalCount = certs.filter(c => c.category === '국가기술자격').length;
+  const langCount = certs.filter(c => c.category === '어학').length;
+  const swCount = certs.filter(c => c.category === '사내·SW 인증').length;
+  const latestCert = [...certs].sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
+
+  const getCertBadge = (cat, grade) => {
+    if (grade === '기능장') return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+    if (cat === '국가기술자격') return 'bg-cyan-500/20 text-cyan-300 border-cyan-500/35';
+    if (cat === '어학') return 'bg-purple-500/20 text-purple-300 border-purple-500/35';
+    return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35';
+  };
+
+  container.innerHTML = `
+    <!-- Top Hero Banner -->
+    <div class="glass-panel rounded-2xl sm:rounded-3xl p-5 sm:p-8 mb-6 border border-cyan-500/40 bg-gradient-to-r from-slate-900 via-cyan-950/25 to-slate-900 relative overflow-hidden shadow-2xl">
+      <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 relative z-10">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2.5">
+            <span class="px-3 py-1 bg-cyan-500/20 text-cyan-300 border border-cyan-500/35 text-xs font-bold rounded-full flex items-center gap-1.5">
+              <i class="fa-solid fa-certificate"></i>
+              보유 자격 & 기술 인증 관리
+            </span>
+            <span class="text-xs text-slate-400">2011년 ~ 2026년 국가기술자격 · 어학 · 사내 SW 인증 아카이브</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-white tracking-tight flex items-center gap-3 leading-snug">
+            <i class="fa-solid fa-id-card-clip text-cyan-400"></i>
+            자격 관리 대시보드
+          </h1>
+          <p class="text-sm text-slate-300 mt-2.5 max-w-3xl leading-relaxed">
+            <b>위험물 기능장</b>(업무 연관도 高 · 자격 수당 해당), <b>산업안전기사</b>, <b>인간공학기사</b>, <b>가스산업기사</b> 등 국가기술자격(${nationalCount}건)과 <b>OPIc 어학</b>(${langCount}건), <b>DS CERTIFICATE IM</b> 등 총 <b>${certs.length}건</b>의 자격 취득 이력을 관리합니다.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 admin-only">
+          <button onclick="window.app.openAddCertModal()" class="py-2.5 px-4 bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-xl text-xs font-bold shadow-lg shadow-cyan-500/20 transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-plus"></i> 새 자격증 등록
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 KPI Highlight Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-cyan-500/30 bg-slate-900/70">
+        <div class="text-xs text-slate-400 flex items-center justify-between mb-1.5">
+          <span>총 보유 자격</span>
+          <i class="fa-solid fa-certificate text-cyan-400"></i>
+        </div>
+        <div class="text-2xl sm:text-3xl font-bold text-white font-mono">${certs.length}<span class="text-xs font-normal text-slate-400 font-sans ml-1">건</span></div>
+        <div class="text-xs text-cyan-300 mt-1.5 truncate">최신 취득: ${latestCert ? latestCert.date : '-'}</div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-amber-500/30 bg-slate-900/70">
+        <div class="text-xs text-slate-400 flex items-center justify-between mb-1.5">
+          <span>국가기술자격</span>
+          <i class="fa-solid fa-award text-amber-400"></i>
+        </div>
+        <div class="text-2xl sm:text-3xl font-bold text-amber-300 font-mono">${nationalCount}<span class="text-xs font-normal text-slate-400 font-sans ml-1">건</span></div>
+        <div class="text-xs text-slate-300 mt-1.5 truncate">기능장 1 · 기사 2 · 산업기사 1 · 기능사/서비스 3</div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-purple-500/30 bg-slate-900/70">
+        <div class="text-xs text-slate-400 flex items-center justify-between mb-1.5">
+          <span>공인 어학 (OPIc)</span>
+          <i class="fa-solid fa-language text-purple-400"></i>
+        </div>
+        <div class="text-2xl sm:text-3xl font-bold text-purple-300 font-mono">${langCount}<span class="text-xs font-normal text-slate-400 font-sans ml-1">건</span></div>
+        <div class="text-xs text-slate-300 mt-1.5 truncate">2026.04 OPIc 2급 최신 취득</div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-emerald-500/30 bg-slate-900/70">
+        <div class="text-xs text-slate-400 flex items-center justify-between mb-1.5">
+          <span>사내·SW 인증</span>
+          <i class="fa-solid fa-microchip text-emerald-400"></i>
+        </div>
+        <div class="text-2xl sm:text-3xl font-bold text-emerald-300 font-mono">${swCount}<span class="text-xs font-normal text-slate-400 font-sans ml-1">건</span></div>
+        <div class="text-xs text-slate-300 mt-1.5 truncate">DS CERTIFICATE IM 보유</div>
+      </div>
+    </div>
+
+    <!-- Filter, Sort & Search Bar -->
+    <div class="glass-panel rounded-2xl p-4 mb-6 border border-slate-800 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+      <div class="smooth-horizontal-scroll gap-1.5 pb-1 lg:pb-0 text-xs">
+        <button onclick="window.app.setCertFilter('all')" class="px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition cursor-pointer ${catFilter === 'all' ? 'bg-cyan-500 text-slate-950 shadow-sm' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">전체 (${certs.length})</button>
+        <button onclick="window.app.setCertFilter('국가기술자격')" class="px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition cursor-pointer ${catFilter === '국가기술자격' ? 'bg-amber-500 text-slate-950 shadow-sm' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">🏅 국가기술자격 (${nationalCount})</button>
+        <button onclick="window.app.setCertFilter('어학')" class="px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition cursor-pointer ${catFilter === '어학' ? 'bg-purple-600 text-white shadow-sm' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">🌐 어학 (${langCount})</button>
+        <button onclick="window.app.setCertFilter('사내·SW 인증')" class="px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition cursor-pointer ${catFilter === '사내·SW 인증' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">💻 사내·SW 인증 (${swCount})</button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <button onclick="window.app.toggleCertSort()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+          <i class="fa-solid ${sortOrder === 'desc' ? 'fa-arrow-down-wide-short' : 'fa-arrow-up-short-wide'} text-cyan-400"></i>
+          <span>${sortOrder === 'desc' ? '최신 취득순' : '과거 취득순'}</span>
+        </button>
+        <div class="relative w-full sm:w-64">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input type="text" id="input-cert-search" value="${state.certSearch || ''}" oninput="window.app.setCertSearch(this.value)" placeholder="자격증명, 취득일자, 비고 검색..." class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none">
+        </div>
+      </div>
+    </div>
+
+    <!-- Certifications List: Desktop Table + Mobile Cards -->
+    <div class="glass-panel rounded-2xl p-4 sm:p-6 border border-slate-800/90 shadow-xl">
+      <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-800">
+        <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-list-check text-cyan-400"></i>
+          자격증 취득 일람
+        </h2>
+        <span class="text-xs text-slate-400 font-mono">표시 중: <b class="text-white">${filtered.length}</b> / ${certs.length}건</span>
+      </div>
+
+      ${filtered.length === 0 ? `
+        <div class="py-12 text-center text-slate-400 text-sm">조건에 맞는 자격증 이력이 없습니다.</div>
+      ` : `
+        <!-- Mobile Card View (가로 스크롤 없이 쾌적한 가독성) -->
+        <div class="block md:hidden space-y-3">
+          ${filtered.map(c => `
+            <div class="p-4 rounded-2xl ${c.highlight ? 'bg-gradient-to-br from-amber-950/30 via-slate-800/80 to-slate-900 border-amber-500/40' : 'bg-slate-800/60 border-slate-700/60'} border space-y-2.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs font-mono font-bold text-cyan-300 bg-slate-950/80 px-2.5 py-1 rounded-lg border border-slate-800">
+                  <i class="fa-regular fa-calendar mr-1"></i>${c.displayDate || c.date}
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg border ${getCertBadge(c.category, c.grade)}">${c.grade || c.category}</span>
+                </div>
+              </div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold text-white leading-snug">
+                    ${c.grade === '기능장' ? '⭐ ' : ''}${c.name}
+                  </h3>
+                  <div class="text-xs text-slate-400 mt-0.5">${c.category}${c.issuer ? ' · ' + c.issuer : ''}</div>
+                </div>
+              </div>
+              ${c.note ? `
+                <p class="text-xs ${c.grade === '기능장' ? 'text-amber-200 bg-amber-500/10 border-amber-500/25' : 'text-slate-300 bg-slate-900/70 border-slate-800'} p-2.5 rounded-xl border leading-relaxed">
+                  ${c.note}
+                </p>
+              ` : ''}
+              <div class="admin-only flex items-center justify-end gap-1.5 pt-2 border-t border-slate-800/80">
+                <button onclick="window.app.openEditCertModal('${c.id}')" class="px-2.5 py-1 rounded-lg bg-slate-700/70 hover:bg-cyan-500/20 text-slate-200 hover:text-cyan-300 text-xs font-bold transition flex items-center gap-1">
+                  <i class="fa-solid fa-pen-to-square"></i> 수정
+                </button>
+                <button onclick="window.app.deleteCertification('${c.id}')" class="px-2 py-1 rounded-lg bg-slate-700/40 hover:bg-red-500/20 text-slate-400 hover:text-red-300 text-xs transition">
+                  <i class="fa-regular fa-trash-can"></i>
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Desktop Editorial Table View -->
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-700/80 bg-slate-950/70 text-slate-300 text-xs">
+                <th class="py-3.5 px-4 font-bold whitespace-nowrap w-52">취득 일자</th>
+                <th class="py-3.5 px-4 font-bold">자격증 명</th>
+                <th class="py-3.5 px-4 font-bold whitespace-nowrap">구분 · 등급</th>
+                <th class="py-3.5 px-4 font-bold">비고 및 업무 연관성</th>
+                <th class="admin-only py-3.5 px-4 font-bold text-right whitespace-nowrap">관리</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70 text-sm">
+              ${filtered.map(c => `
+                <tr class="${c.grade === '기능장' ? 'bg-amber-950/15 hover:bg-amber-950/25' : 'hover:bg-slate-800/45'} transition">
+                  <td class="py-4 px-4 font-mono text-xs text-cyan-300 whitespace-nowrap">
+                    ${c.displayDate || c.date}
+                  </td>
+                  <td class="py-4 px-4 font-bold text-white">
+                    <div class="flex items-center gap-2">
+                      <span>${c.name}</span>
+                      ${c.grade === '기능장' ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 font-bold">핵심 자격</span>' : ''}
+                    </div>
+                  </td>
+                  <td class="py-4 px-4 whitespace-nowrap">
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-lg border ${getCertBadge(c.category, c.grade)}">
+                      ${c.category} · ${c.grade || '-'}
+                    </span>
+                  </td>
+                  <td class="py-4 px-4 text-xs ${c.grade === '기능장' ? 'text-amber-200 font-semibold' : 'text-slate-300'} leading-relaxed">
+                    ${c.note || '-'}
+                  </td>
+                  <td class="admin-only py-4 px-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
+                      <button onclick="window.app.openEditCertModal('${c.id}')" class="px-2.5 py-1 rounded-lg bg-slate-700/70 hover:bg-cyan-500/20 text-slate-200 hover:text-cyan-300 text-xs font-bold transition cursor-pointer">
+                        <i class="fa-solid fa-pen-to-square"></i> 수정
+                      </button>
+                      <button onclick="window.app.deleteCertification('${c.id}')" class="px-2 py-1 rounded-lg bg-slate-700/40 hover:bg-red-500/20 text-slate-400 hover:text-red-300 text-xs transition cursor-pointer">
+                        <i class="fa-regular fa-trash-can"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `}
+    </div>
+  `;
+}
+
 function renderPortfolioTab() {
   const container = document.getElementById('tab-content-portfolio');
   if (!container) return;
@@ -11177,8 +11446,8 @@ function renderPortfolioTab() {
             ${mode === 'awards'
               ? '삼성전자 사내 표창(제조센터장·안전그룹장·인사기획그룹·기술팀장)부터 국회 국방위원장 대상·방통대 총장상·화성시 양성평등 공모전 장려상까지 총 22건의 수상 실적을 관리합니다.'
               : mode === 'careers'
-              ? '삼성전자 Foundry Diffusion 기술팀(10년)·A-FAB기술팀(11개월) 재직 경력부터 SSIT 전임교수 추천·위험물 기능장 대비반(7명 배출)·사내 TF·국무조정실 청년정책평가단 평가위원·화성시 청년정책협의체 분과장·화성시 탄소중립센터 기후탐사대·브런치 작가 활동 등 20건의 핵심 경력을 관리합니다.'
-              : '수상 내역(22건)과 주요 경력(20건)을 연도 흐름에 따라 좌우 2단으로 교차 비교하며 이력서·포트폴리오용으로 한눈에 조망합니다.'}
+              ? '삼성전자 Foundry Diffusion 기술팀(10년)·A-FAB기술팀(11개월) 재직 경력부터 SSIT 전임교수 추천·위험물 기능장 대비반(7명 배출)·사내 TF·국무조정실 청년정책평가단 평가위원·온라인 청년참여단·화성시 청년정책협의체 분과장·화성시 탄소중립센터 기후탐사대·브런치 작가 활동 등 21건의 핵심 경력을 관리합니다.'
+              : '수상 내역(22건)과 주요 경력(21건)을 연도 흐름에 따라 좌우 2단으로 교차 비교하며 이력서·포트폴리오용으로 한눈에 조망합니다.'}
           </p>
         </div>
 
@@ -12261,7 +12530,16 @@ window.app = {
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(bandsData), "밴드합주_문화");
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(energyPlanData), "에너지기사_41일플랜");
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(awardsData), "수상내역_22건");
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(careersData), "주요경력_20건");
+        const certsData = ((state.portfolio && state.portfolio.certifications) || (INITIAL_PORTFOLIO_DATA.certifications || [])).map(c => ({
+          "취득일자": c.displayDate || c.date,
+          "자격증명": c.name,
+          "구분": c.category,
+          "등급": c.grade || "",
+          "발급기관": c.issuer || "",
+          "비고": c.note || ""
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(careersData), "주요경력_21건");
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(certsData), "자격관리_11건");
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(caminoData), "산티아고순례길_21일");
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(snsData), "SNS_브랜딩_지표");
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(inbodyData), "체구관리_인바디");
@@ -12290,7 +12568,7 @@ window.app = {
     appendSection("2. 밴드 합주 & 문화생활", bandsData);
     appendSection("3. 에너지관리기사 41일 실기 플래너", energyPlanData);
     appendSection("4. 사내외 수상 내역 (22건)", awardsData);
-    appendSection("5. 주요 경력 & TF 활동 (20건)", careersData);
+    appendSection("5. 주요 경력 & TF 활동 (21건)", careersData);
     appendSection("6. 산티아고 순례길 21일 코스", caminoData);
     appendSection("7. SNS 퍼스널 브랜딩 (브런치 741편)", snsData);
     appendSection("8. 체구 감량 & 인바디 측정 기록", inbodyData);
@@ -12333,7 +12611,7 @@ window.app = {
         "연도": a.year, "시기": a.period, "수상명": a.title, "수여기관": a.issuer, "분야": a.category, "공적": a.description
       }));
     } else if (cat === 'careers') {
-      title = "주요경력_20건";
+      title = "주요경력_21건";
       data = ((state.portfolio && state.portfolio.careers) || []).map(c => ({
         "기간": c.period, "역할": c.role, "활동명": c.title, "분야": c.category, "상태": c.status, "임팩트": c.impact
       }));
@@ -12754,6 +13032,44 @@ window.app = {
       }
     }
   },
+  setCertFilter: (cat) => {
+    state.certFilter = cat;
+    renderCertificationsTab();
+  },
+  setCertSearch: (val) => {
+    state.certSearch = val;
+    renderCertificationsTab();
+    const inp = document.getElementById('input-cert-search');
+    if (inp) { inp.focus(); const len = inp.value.length; inp.setSelectionRange(len, len); }
+  },
+  toggleCertSort: () => {
+    state.certSort = state.certSort === 'desc' ? 'asc' : 'desc';
+    renderCertificationsTab();
+  },
+  openAddCertModal: () => {
+    if (!checkAdminPermission('자격증 등록')) return;
+    DynamicFormManager.open('cert-add');
+  },
+  openEditCertModal: (id) => {
+    if (!checkAdminPermission('자격증 수정')) return;
+    if (!state.portfolio || !state.portfolio.certifications) return;
+    const item = state.portfolio.certifications.find(c => c.id === id);
+    if (!item) return;
+    DynamicFormManager.open('cert-edit', item);
+  },
+  deleteCertification: (id) => {
+    if (!checkAdminPermission('자격증 삭제')) return;
+    if (confirm('이 자격증 이력을 삭제하시겠습니까?')) {
+      if (state.portfolio && state.portfolio.certifications) {
+        state.portfolio.certifications = state.portfolio.certifications.filter(c => c.id !== id);
+        persistState();
+        updatePortfolioBadges();
+        renderCertificationsTab();
+        if (state.activeTab === 'overview') renderOverviewTab();
+        showToast('자격증 이력이 삭제되었습니다.');
+      }
+    }
+  },
 
   setSnsTopicCategoryFilter: (cat) => {
     state.snsTopicCategoryFilter = cat;
@@ -12915,6 +13231,10 @@ function updatePortfolioBadges() {
   }
   if (careersBadge && state.portfolio && state.portfolio.careers) {
     careersBadge.textContent = `${state.portfolio.careers.length}건`;
+  }
+  const certsBadge = document.getElementById('nav-badge-certifications');
+  if (certsBadge && state.portfolio && state.portfolio.certifications) {
+    certsBadge.textContent = `${state.portfolio.certifications.length}건`;
   }
 }
 
@@ -13256,6 +13576,54 @@ const DynamicFormManager = {
         break;
       }
 
+      case 'cert-add':
+      case 'cert-edit': {
+        const isEdit = type === 'cert-edit';
+        title = isEdit ? '자격증 이력 수정' : '새 자격증 등록';
+        subtitle = '취득 일자, 자격증 명, 등급 및 업무 연관성 비고를 입력해 주세요.';
+        iconClass = 'fa-solid fa-certificate text-cyan-400';
+        const d = initialData || {};
+        fieldsHtml = `
+          <div>
+            <label class="block text-slate-300 mb-1 font-semibold">자격증 명 *</label>
+            <input type="text" id="df-cert-name" required value="${d.name || ''}" placeholder="예: 위험물 기능장" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white outline-none">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-300 mb-1 font-semibold">취득 일자 (YYYY-MM-DD) *</label>
+              <input type="date" id="df-cert-date" required value="${d.date || ''}" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white outline-none font-mono">
+            </div>
+            <div>
+              <label class="block text-slate-300 mb-1 font-semibold">표시 일자 (선택)</label>
+              <input type="text" id="df-cert-display-date" value="${d.displayDate || ''}" placeholder="예: 2026년 4월 4일 토요일" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white outline-none">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-300 mb-1 font-semibold">자격 구분</label>
+              <select id="df-cert-category" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white outline-none">
+                <option value="국가기술자격" ${d.category === '국가기술자격' ? 'selected' : ''}>🏅 국가기술자격</option>
+                <option value="어학" ${d.category === '어학' ? 'selected' : ''}>🌐 어학</option>
+                <option value="사내·SW 인증" ${d.category === '사내·SW 인증' ? 'selected' : ''}>💻 사내·SW 인증</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-300 mb-1 font-semibold">등급 / 레벨</label>
+              <input type="text" id="df-cert-grade" value="${d.grade || ''}" placeholder="예: 기능장, 기사, 2급, IM" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white outline-none">
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1 font-semibold">발급 기관</label>
+            <input type="text" id="df-cert-issuer" value="${d.issuer || ''}" placeholder="예: 한국산업인력공단" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white outline-none">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1 font-semibold">비고 / 업무 연관성</label>
+            <textarea id="df-cert-note" rows="2" placeholder="예: 업무 연관도 高 관련, 자격 수당 해당" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white outline-none resize-none">${d.note || ''}</textarea>
+          </div>
+        `;
+        break;
+      }
+
       default: {
         title = '항목 등록 / 수정';
         fieldsHtml = `
@@ -13369,6 +13737,54 @@ const DynamicFormManager = {
           renderPortfolioTab();
           if (state.activeTab === 'overview') renderOverviewTab();
           showToast('✅ 주요 경력/TF 활동이 수정되었습니다.');
+        }
+        break;
+      }
+      case 'cert-add': {
+        if (!state.portfolio) state.portfolio = JSON.parse(JSON.stringify(INITIAL_PORTFOLIO_DATA));
+        if (!state.portfolio.certifications) state.portfolio.certifications = [];
+        const dt = document.getElementById('df-cert-date').value.trim();
+        const dispDt = document.getElementById('df-cert-display-date').value.trim() || dt;
+        const newCert = {
+          id: 'cert-' + Date.now(),
+          name: document.getElementById('df-cert-name').value.trim(),
+          date: dt,
+          displayDate: dispDt,
+          year: dt ? dt.slice(0, 4) : String(new Date().getFullYear()),
+          category: document.getElementById('df-cert-category').value,
+          grade: document.getElementById('df-cert-grade').value.trim(),
+          issuer: document.getElementById('df-cert-issuer').value.trim(),
+          highlight: document.getElementById('df-cert-grade').value.trim().includes('기능장') || document.getElementById('df-cert-grade').value.trim().includes('기사'),
+          note: document.getElementById('df-cert-note').value.trim()
+        };
+        state.portfolio.certifications.unshift(newCert);
+        persistState();
+        updatePortfolioBadges();
+        ModalManager.closeAll();
+        renderCertificationsTab();
+        if (state.activeTab === 'overview') renderOverviewTab();
+        showToast('🏅 새 자격증이 등록되었습니다.');
+        break;
+      }
+      case 'cert-edit': {
+        if (!initial || !initial.id || !state.portfolio || !state.portfolio.certifications) return;
+        const cert = state.portfolio.certifications.find(c => c.id === initial.id);
+        if (cert) {
+          const dt = document.getElementById('df-cert-date').value.trim();
+          cert.name = document.getElementById('df-cert-name').value.trim();
+          cert.date = dt;
+          cert.displayDate = document.getElementById('df-cert-display-date').value.trim() || dt;
+          cert.year = dt ? dt.slice(0, 4) : cert.year;
+          cert.category = document.getElementById('df-cert-category').value;
+          cert.grade = document.getElementById('df-cert-grade').value.trim();
+          cert.issuer = document.getElementById('df-cert-issuer').value.trim();
+          cert.note = document.getElementById('df-cert-note').value.trim();
+          persistState();
+          updatePortfolioBadges();
+          ModalManager.closeAll();
+          renderCertificationsTab();
+          if (state.activeTab === 'overview') renderOverviewTab();
+          showToast('✅ 자격증 정보가 수정되었습니다.');
         }
         break;
       }

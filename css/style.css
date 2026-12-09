@@ -1,4 +1,4 @@
-/* Custom Styles for Career & Work Dashboard */
+/* Custom Styles for Career & Work Dashboard — Editorial Shinmyungjo Theme */
 
 :root {
   --primary: #3b82f6;
@@ -8,6 +8,7 @@
   --accent-amber: #f59e0b;
   --accent-rose: #f43f5e;
   --accent-emerald: #10b981;
+  --font-serif-kr: "신명조", "Shinmyungjo", "Nanum Myeongjo", "Gowun Batang", "HCR Batang", "AppleMyungjo", "Batang", Georgia, serif;
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
 }
@@ -26,26 +27,68 @@ body:not(.is-admin) .admin-only {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
+  background: rgba(148, 163, 184, 0.28);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.45);
+  background: rgba(148, 163, 184, 0.48);
 }
 
-/* Base font, typography & Korean word break aesthetics */
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+/* Global Shinmyungjo (신명조) Typography & Editorial Readability */
+html,
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-serif-kr);
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-/* Korean typography readability enhancement (단어 단위 줄바꿈 및 자간 미세 조정) */
-h1, h2, h3, h4, h5, h6, p, .kr-text, .glass-panel {
+body {
+  line-height: 1.68;
+  color: #f1f5f9;
+  background-image: radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.06), transparent 42%),
+                    radial-gradient(circle at 85% 12%, rgba(245, 158, 11, 0.05), transparent 38%);
+  background-attachment: fixed;
+}
+
+/* Tabular numbers for aligned dates & KPIs while harmonizing with Shinmyungjo */
+.font-mono {
+  font-family: var(--font-serif-kr);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Korean Serif Typography Hierarchy & Natural Word Wrapping */
+h1, h2, h3, h4, h5, h6 {
   word-break: keep-all;
   overflow-wrap: break-word;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
+  line-height: 1.38;
+}
+
+p, li, td, th, span, div, .kr-text, .glass-panel {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+p, td {
+  line-height: 1.72;
+}
+
+/* Boost micro-text legibility for Korean serif strokes on dark backgrounds */
+.text-xs {
+  font-size: 0.8125rem; /* 13px instead of 12px for sharper serif legibility */
+  line-height: 1.62;
+}
+
+.text-sm {
+  font-size: 0.925rem; /* ~14.8px for comfortable reading */
+  line-height: 1.68;
 }
 
 /* iOS & Android Safe Area Inset Support */
@@ -61,7 +104,11 @@ h1, h2, h3, h4, h5, h6, p, .kr-text, .glass-panel {
 /* Mobile responsive padding & touch optimizations */
 @media (max-width: 640px) {
   body {
-    font-size: 13.5px;
+    font-size: 14px;
+  }
+  .text-xs {
+    font-size: 0.785rem;
+    line-height: 1.58;
   }
   .glass-panel {
     border-radius: 1.15rem;
@@ -70,7 +117,7 @@ h1, h2, h3, h4, h5, h6, p, .kr-text, .glass-panel {
 
 /* Tab Transition Smooth Fade In */
 .tab-section {
-  animation: tabFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: tabFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes tabFadeIn {
@@ -100,24 +147,26 @@ h1, h2, h3, h4, h5, h6, p, .kr-text, .glass-panel {
   animation: ddayPulse 2.5s infinite ease-in-out;
 }
 
-/* Glassmorphism utility with enhanced OLED depth */
+/* Glassmorphism utility with refined editorial depth & subtle top highlight */
 .glass-panel {
-  background: rgba(15, 23, 42, 0.72);
+  background: rgba(15, 23, 42, 0.78);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 32px -12px rgba(0, 0, 0, 0.55);
 }
 
 .light .glass-panel {
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(226, 232, 240, 0.9);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.12);
 }
 
 /* Custom Nav tab active indicator */
 .nav-tab-active {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(99, 102, 241, 0.25) 100%);
-  color: #60a5fa !important;
-  border-left: 3px solid #3b82f6;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(99, 102, 241, 0.24) 100%);
+  color: #7dd3fc !important;
+  border-left: 3px solid #38bdf8;
 }
 
 .light .nav-tab-active {
@@ -127,8 +176,8 @@ h1, h2, h3, h4, h5, h6, p, .kr-text, .glass-panel {
 
 /* Mobile Bottom Tab Bar Aesthetic */
 #mobile-bottom-nav {
-  box-shadow: 0 -10px 30px -4px rgba(0, 0, 0, 0.6);
-  border-top: 1px solid rgba(51, 65, 85, 0.6);
+  box-shadow: 0 -10px 30px -4px rgba(0, 0, 0, 0.65);
+  border-top: 1px solid rgba(51, 65, 85, 0.65);
 }
 
 .mobile-nav-btn {
