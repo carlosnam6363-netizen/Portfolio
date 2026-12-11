@@ -6154,14 +6154,6 @@ function renderContestCardsArea() {
                 <span>상세 보기 & 원문 열람</span>
               </button>
 
-              <div class="flex items-center gap-1.5 admin-only">
-                <button onclick="window.app.openEditContestModal('${item.id}')" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition" title="수정">
-                  <i class="fa-solid fa-pen-to-square"></i>
-                </button>
-                <button onclick="window.app.deleteContest('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800 transition" title="삭제">
-                  <i class="fa-solid fa-trash-can"></i>
-                </button>
-              </div>
             </div>
           </div>
         `;
@@ -6403,33 +6395,6 @@ function openAddContestModal() {
   if (modal) modal.classList.remove('hidden');
 }
 
-function openEditContestModal(id) {
-  if (!checkAdminPermission('공모전 출품작 수정')) return;
-  const cData = state.contest || INITIAL_CONTEST_DATA;
-  const entries = cData.entries || [];
-  const item = entries.find(e => e.id === id);
-  if (!item) return;
-
-  document.getElementById('contest-edit-id').value = item.id;
-  document.getElementById('contest-edit-title').value = item.title || '';
-  document.getElementById('contest-edit-piecetitle').value = item.pieceTitle || '';
-  document.getElementById('contest-edit-category').value = item.category || 'literature';
-  document.getElementById('contest-edit-org').value = item.organization || '';
-  document.getElementById('contest-edit-date').value = item.submissionDate || '';
-  document.getElementById('contest-edit-status').value = item.status || 'submitted';
-  document.getElementById('contest-edit-result').value = item.result || '';
-  document.getElementById('contest-edit-synopsis').value = item.synopsis || '';
-  document.getElementById('contest-edit-concept').value = item.coreConcept || '';
-  document.getElementById('contest-edit-content').value = item.fullContent || '';
-  document.getElementById('contest-edit-future').value = item.futureUsage || '';
-  document.getElementById('contest-edit-filename').value = item.fileName || '';
-  document.getElementById('contest-edit-tags').value = (item.tags || []).join(', ');
-
-  document.getElementById('modal-contest-edit-title').innerText = '공모전 출품작 정보 수정';
-  const modal = document.getElementById('modal-contest-edit');
-  if (modal) modal.classList.remove('hidden');
-}
-
 function saveContest(e) {
   if (e) e.preventDefault();
   if (!checkAdminPermission('공모전 출품작 저장')) return;
@@ -6488,30 +6453,12 @@ function saveContest(e) {
   if (!state.contest) state.contest = JSON.parse(JSON.stringify(INITIAL_CONTEST_DATA));
   if (!state.contest.entries) state.contest.entries = [];
 
-  const existingIdx = state.contest.entries.findIndex(it => it.id === id);
-  if (existingIdx >= 0) {
-    state.contest.entries[existingIdx] = newEntry;
-    showToast('✅ 공모전 출품작 정보가 수정되었습니다.');
-  } else {
-    state.contest.entries.unshift(newEntry);
-    showToast('🎉 새 공모전 출품작이 등록되었습니다!');
-  }
+  state.contest.entries.unshift(newEntry);
+  showToast('🎉 새 공모전 출품작이 등록되었습니다!');
 
   persistState();
   window.app.closeAllModals();
   renderContestTab();
-}
-
-function deleteContest(id) {
-  if (!checkAdminPermission('공모전 출품작 삭제')) return;
-  if (!confirm('정말 이 공모전 출품작을 삭제하시겠습니까?')) return;
-
-  if (state.contest && state.contest.entries) {
-    state.contest.entries = state.contest.entries.filter(e => e.id !== id);
-    persistState();
-    renderContestTab();
-    showToast('공모전 출품작이 삭제되었습니다.');
-  }
 }
 
 function copyContestContent(text) {
@@ -10539,9 +10486,6 @@ function renderSnsTab() {
           <button onclick="window.app.refreshBrunchData()" class="admin-only py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2 cursor-pointer">
             <i class="fa-solid fa-rotate"></i> 브런치 동기화 갱신
           </button>
-          <button onclick="window.app.openEditSnsMetricsModal()" class="admin-only py-3 px-4 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer" title="지표 직접 수정 (관리자 전용)">
-            <i class="fa-solid fa-pen-to-square"></i> 지표 직접 수정
-          </button>
           <a href="https://brunch.co.kr/@musimtook" target="_blank" rel="noopener noreferrer" class="py-3 px-5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
             <span>브런치 홈 바로가기</span>
             <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
@@ -11304,14 +11248,6 @@ function renderCertificationsTab() {
                   ${c.note}
                 </p>
               ` : ''}
-              <div class="admin-only flex items-center justify-end gap-1.5 pt-2 border-t border-slate-800/80">
-                <button onclick="window.app.openEditCertModal('${c.id}')" class="px-2.5 py-1 rounded-lg bg-slate-700/70 hover:bg-cyan-500/20 text-slate-200 hover:text-cyan-300 text-xs font-bold transition flex items-center gap-1">
-                  <i class="fa-solid fa-pen-to-square"></i> 수정
-                </button>
-                <button onclick="window.app.deleteCertification('${c.id}')" class="px-2 py-1 rounded-lg bg-slate-700/40 hover:bg-red-500/20 text-slate-400 hover:text-red-300 text-xs transition">
-                  <i class="fa-regular fa-trash-can"></i>
-                </button>
-              </div>
             </div>
           `).join('')}
         </div>
@@ -11325,7 +11261,6 @@ function renderCertificationsTab() {
                 <th class="py-3.5 px-4 font-bold">자격증 명</th>
                 <th class="py-3.5 px-4 font-bold whitespace-nowrap">구분 · 등급</th>
                 <th class="py-3.5 px-4 font-bold">비고 및 업무 연관성</th>
-                <th class="admin-only py-3.5 px-4 font-bold text-right whitespace-nowrap">관리</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-800/70 text-sm">
@@ -11347,16 +11282,6 @@ function renderCertificationsTab() {
                   </td>
                   <td class="py-4 px-4 text-xs ${c.grade === '기능장' ? 'text-amber-200 font-semibold' : 'text-slate-300'} leading-relaxed">
                     ${c.note || '-'}
-                  </td>
-                  <td class="admin-only py-4 px-4 text-right whitespace-nowrap">
-                    <div class="inline-flex items-center gap-1.5">
-                      <button onclick="window.app.openEditCertModal('${c.id}')" class="px-2.5 py-1 rounded-lg bg-slate-700/70 hover:bg-cyan-500/20 text-slate-200 hover:text-cyan-300 text-xs font-bold transition cursor-pointer">
-                        <i class="fa-solid fa-pen-to-square"></i> 수정
-                      </button>
-                      <button onclick="window.app.deleteCertification('${c.id}')" class="px-2 py-1 rounded-lg bg-slate-700/40 hover:bg-red-500/20 text-slate-400 hover:text-red-300 text-xs transition cursor-pointer">
-                        <i class="fa-regular fa-trash-can"></i>
-                      </button>
-                    </div>
                   </td>
                 </tr>
               `).join('')}
@@ -11612,15 +11537,6 @@ function renderPortfolioTab() {
                     <h3 class="text-sm sm:text-base font-extrabold text-white leading-snug">${a.title}</h3>
                     ${a.description ? `<p class="text-xs text-slate-400 leading-relaxed">💡 ${a.description}</p>` : ''}
                   </div>
-
-                  <div class="flex items-center gap-1.5 self-end sm:self-center flex-shrink-0">
-                    <button onclick="window.app.openEditAwardModal('${a.id}')" class="admin-only px-2.5 py-1.5 rounded-lg bg-slate-700/70 hover:bg-amber-500/20 text-slate-300 hover:text-amber-300 text-xs font-bold transition flex items-center gap-1">
-                      <i class="fa-solid fa-pen-to-square"></i> 수정
-                    </button>
-                    <button onclick="window.app.deleteAward('${a.id}')" class="admin-only px-2 py-1.5 rounded-lg bg-slate-700/40 hover:bg-red-500/20 text-slate-400 hover:text-red-300 text-xs transition">
-                      <i class="fa-regular fa-trash-can"></i>
-                    </button>
-                  </div>
                 </div>
               `).join('')}
             </div>
@@ -11661,15 +11577,6 @@ function renderPortfolioTab() {
                     <h3 class="text-sm sm:text-base font-extrabold text-white leading-snug">${c.title}</h3>
                     ${c.impact ? `<p class="text-xs text-slate-400 leading-relaxed">💡 핵심 성과: ${c.impact}</p>` : ''}
                   </div>
-
-                  <div class="flex items-center gap-1.5 self-end sm:self-center flex-shrink-0">
-                    <button onclick="window.app.openEditCareerModal('${c.id}')" class="admin-only px-2.5 py-1.5 rounded-lg bg-slate-700/70 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-300 text-xs font-bold transition flex items-center gap-1">
-                      <i class="fa-solid fa-pen-to-square"></i> 수정
-                    </button>
-                    <button onclick="window.app.deleteCareer('${c.id}')" class="admin-only px-2 py-1.5 rounded-lg bg-slate-700/40 hover:bg-red-500/20 text-slate-400 hover:text-red-300 text-xs transition">
-                      <i class="fa-regular fa-trash-can"></i>
-                    </button>
-                  </div>
                 </div>
               `).join('')}
             </div>
@@ -11705,7 +11612,6 @@ function renderPortfolioTab() {
                       </div>
                       <div class="text-xs font-bold text-white">${a.title}</div>
                     </div>
-                    <button onclick="window.app.openEditAwardModal('${a.id}')" class="admin-only text-[11px] text-amber-400 hover:underline flex-shrink-0">수정</button>
                   </div>
                 `).join('')}
               </div>
@@ -11726,7 +11632,6 @@ function renderPortfolioTab() {
                       </div>
                       <div class="text-xs font-bold text-white">${c.title}</div>
                     </div>
-                    <button onclick="window.app.openEditCareerModal('${c.id}')" class="admin-only text-[11px] text-emerald-400 hover:underline flex-shrink-0">수정</button>
                   </div>
                 `).join('')}
               </div>
@@ -12064,9 +11969,7 @@ window.app = {
   handleContestSearchInput: (q) => handleContestSearchInput(q),
   openContestDetailModal: (id) => openContestDetailModal(id),
   openAddContestModal: () => openAddContestModal(),
-  openEditContestModal: (id) => openEditContestModal(id),
   saveContest: (e) => saveContest(e),
-  deleteContest: (id) => deleteContest(id),
   copyContestContent: (txt) => copyContestContent(txt),
   copyContestFrameworkTemplate: () => copyContestFrameworkTemplate(),
   openAddIdeaModal: () => openAddIdeaModal(),
@@ -12997,49 +12900,9 @@ window.app = {
     if (!checkAdminPermission('수상 등록')) return;
     DynamicFormManager.open('award-add');
   },
-  openEditAwardModal: (id) => {
-    if (!checkAdminPermission('수상 내역 수정')) return;
-    if (!state.portfolio || !state.portfolio.awards) return;
-    const item = state.portfolio.awards.find(a => a.id === id);
-    if (!item) return;
-    DynamicFormManager.open('award-edit', item);
-  },
-  deleteAward: (id) => {
-    if (!checkAdminPermission('수상 내역 삭제')) return;
-    if (confirm('이 수상 내역을 삭제하시겠습니까?')) {
-      if (state.portfolio && state.portfolio.awards) {
-        state.portfolio.awards = state.portfolio.awards.filter(a => a.id !== id);
-        persistState();
-        updatePortfolioBadges();
-        renderPortfolioTab();
-        if (state.activeTab === 'overview') renderOverviewTab();
-        showToast('수상 내역이 삭제되었습니다.');
-      }
-    }
-  },
   openAddCareerModal: () => {
     if (!checkAdminPermission('경력 등록')) return;
     DynamicFormManager.open('career-add');
-  },
-  openEditCareerModal: (id) => {
-    if (!checkAdminPermission('경력 내역 수정')) return;
-    if (!state.portfolio || !state.portfolio.careers) return;
-    const item = state.portfolio.careers.find(c => c.id === id);
-    if (!item) return;
-    DynamicFormManager.open('career-edit', item);
-  },
-  deleteCareer: (id) => {
-    if (!checkAdminPermission('경력 내역 삭제')) return;
-    if (confirm('이 경력/TF 이력을 삭제하시겠습니까?')) {
-      if (state.portfolio && state.portfolio.careers) {
-        state.portfolio.careers = state.portfolio.careers.filter(c => c.id !== id);
-        persistState();
-        updatePortfolioBadges();
-        renderPortfolioTab();
-        if (state.activeTab === 'overview') renderOverviewTab();
-        showToast('경력/TF 이력이 삭제되었습니다.');
-      }
-    }
   },
   setCertFilter: (cat) => {
     state.certFilter = cat;
@@ -13059,100 +12922,10 @@ window.app = {
     if (!checkAdminPermission('자격증 등록')) return;
     DynamicFormManager.open('cert-add');
   },
-  openEditCertModal: (id) => {
-    if (!checkAdminPermission('자격증 수정')) return;
-    if (!state.portfolio || !state.portfolio.certifications) return;
-    const item = state.portfolio.certifications.find(c => c.id === id);
-    if (!item) return;
-    DynamicFormManager.open('cert-edit', item);
-  },
-  deleteCertification: (id) => {
-    if (!checkAdminPermission('자격증 삭제')) return;
-    if (confirm('이 자격증 이력을 삭제하시겠습니까?')) {
-      if (state.portfolio && state.portfolio.certifications) {
-        state.portfolio.certifications = state.portfolio.certifications.filter(c => c.id !== id);
-        persistState();
-        updatePortfolioBadges();
-        renderCertificationsTab();
-        if (state.activeTab === 'overview') renderOverviewTab();
-        showToast('자격증 이력이 삭제되었습니다.');
-      }
-    }
-  },
 
   setSnsTopicCategoryFilter: (cat) => {
     state.snsTopicCategoryFilter = cat;
     renderSnsTab();
-  },
-  // SNS Metrics Handlers (Admin Only 📊)
-  openEditSnsMetricsModal: () => {
-    if (!checkAdminPermission('SNS 지표 수정')) return;
-    const brunch = (state.sns && state.sns.channels && state.sns.channels.find(c => c.id === 'brunch')) || INITIAL_SNS_DATA.channels[2];
-    const insta = (state.sns && state.sns.channels && state.sns.channels.find(c => c.id === 'instagram')) || INITIAL_SNS_DATA.channels[1];
-    const linkedin = (state.sns && state.sns.channels && state.sns.channels.find(c => c.id === 'linkedin')) || INITIAL_SNS_DATA.channels[0];
-
-    const bf = document.getElementById('input-sns-brunch-followers');
-    const bp = document.getElementById('input-sns-brunch-posts');
-    const bm = document.getElementById('input-sns-brunch-magazines');
-    const br = document.getElementById('input-sns-brunch-reading-notes');
-    if (bf) bf.value = brunch.followers || 336;
-    if (bp) bp.value = brunch.postsCount || 754;
-    if (bm) bm.value = brunch.magazineCount || 19;
-    if (br) br.value = brunch.readingNotesCount || 78;
-
-    const inf = document.getElementById('input-sns-insta-followers');
-    const ing = document.getElementById('input-sns-insta-following');
-    const inp = document.getElementById('input-sns-insta-posts');
-    if (inf) inf.value = insta.followers || 300;
-    if (ing) ing.value = insta.following || 301;
-    if (inp) inp.value = insta.postsCount || 180;
-
-    const lnf = document.getElementById('input-sns-linkedin-followers');
-    const lnp = document.getElementById('input-sns-linkedin-posts');
-    if (lnf) lnf.value = linkedin.followers || 100;
-    if (lnp) lnp.value = linkedin.postsCount || 15;
-
-    const modal = document.getElementById('modal-edit-sns-metrics');
-    if (modal) modal.classList.remove('hidden');
-  },
-  saveSnsMetrics: (e) => {
-    if (e) e.preventDefault();
-    if (!checkAdminPermission('SNS 지표 수정')) return;
-    if (!state.sns) state.sns = JSON.parse(JSON.stringify(INITIAL_SNS_DATA));
-    if (!state.sns.channels) state.sns.channels = JSON.parse(JSON.stringify(INITIAL_SNS_DATA.channels));
-
-    const brunch = state.sns.channels.find(c => c.id === 'brunch');
-    if (brunch) {
-      brunch.followers = parseInt(document.getElementById('input-sns-brunch-followers').value, 10) || 0;
-      brunch.postsCount = parseInt(document.getElementById('input-sns-brunch-posts').value, 10) || 0;
-      brunch.magazineCount = parseInt(document.getElementById('input-sns-brunch-magazines').value, 10) || 0;
-      brunch.readingNotesCount = parseInt(document.getElementById('input-sns-brunch-reading-notes').value, 10) || 0;
-      brunch.category = `아론 작가 멤버십 · 작품 ${brunch.magazineCount} · 독서노트 ${brunch.readingNotesCount}`;
-      brunch.positioning = `실제 브런치 연동 완료 (구독자 ${brunch.followers}명 · 발행 글 ${brunch.postsCount}편 · 브런치북/매거진 ${brunch.magazineCount}집 · 독서노트 ${brunch.readingNotesCount}편)`;
-    }
-
-    const insta = state.sns.channels.find(c => c.id === 'instagram');
-    if (insta) {
-      insta.followers = parseInt(document.getElementById('input-sns-insta-followers').value, 10) || 0;
-      insta.following = parseInt(document.getElementById('input-sns-insta-following').value, 10) || 0;
-      insta.postsCount = parseInt(document.getElementById('input-sns-insta-posts').value, 10) || 0;
-      insta.positioning = `실제 프로필 연동 완료 (팔로워 ${insta.followers}명 · 팔로잉 ${insta.following}명 · 게시물 ${insta.postsCount}개) | 음악(보컬·신디사이저) & 순례길 아카이빙`;
-    }
-
-    const linkedin = state.sns.channels.find(c => c.id === 'linkedin');
-    const lnfEl = document.getElementById('input-sns-linkedin-followers');
-    const lnpEl = document.getElementById('input-sns-linkedin-posts');
-    if (linkedin && lnfEl && lnpEl) {
-      linkedin.followers = parseInt(lnfEl.value, 10) || 0;
-      linkedin.postsCount = parseInt(lnpEl.value, 10) || 0;
-    }
-
-    state.sns.snsDataVersion = 3;
-    persistState();
-    window.app.closeAllModals();
-    renderSnsTab();
-    if (state.activeTab === 'overview') renderOverviewTab();
-    showToast('SNS 브랜딩 지표가 성공적으로 갱신되었습니다!');
   },
   refreshBrunchData: () => {
     if (!checkAdminPermission('브런치 지표 동기화')) return;
@@ -13483,8 +13256,7 @@ const DynamicFormManager = {
     let fieldsHtml = '';
 
     switch (type) {
-      case 'award-add':
-      case 'award-edit': {
+      case 'award-add': {
         const isEdit = type === 'award-edit';
         const d = initialData || {};
         title = isEdit ? '수상 및 표창 내역 수정' : '새 수상 및 표창 내역 등록';
@@ -13532,8 +13304,7 @@ const DynamicFormManager = {
         break;
       }
 
-      case 'career-add':
-      case 'career-edit': {
+      case 'career-add': {
         const isEdit = type === 'career-edit';
         const d = initialData || {};
         title = isEdit ? '주요 경력 & TF 활동 수정' : '새 주요 경력 & TF 활동 등록';
@@ -13585,8 +13356,7 @@ const DynamicFormManager = {
         break;
       }
 
-      case 'cert-add':
-      case 'cert-edit': {
+      case 'cert-add': {
         const isEdit = type === 'cert-edit';
         title = isEdit ? '자격증 이력 수정' : '새 자격증 등록';
         subtitle = '취득 일자, 자격증 명, 등급 및 업무 연관성 비고를 입력해 주세요.';
@@ -13683,26 +13453,6 @@ const DynamicFormManager = {
         showToast('🏆 새 수상 내역이 등록되었습니다.');
         break;
       }
-      case 'award-edit': {
-        if (!initial || !initial.id || !state.portfolio || !state.portfolio.awards) return;
-        const award = state.portfolio.awards.find(a => a.id === initial.id);
-        if (award) {
-          award.title = document.getElementById('df-award-title').value.trim();
-          award.year = document.getElementById('df-award-year').value.trim();
-          award.period = document.getElementById('df-award-period').value.trim();
-          award.issuer = document.getElementById('df-award-issuer').value.trim();
-          award.category = document.getElementById('df-award-category').value;
-          award.highlight = document.getElementById('df-award-highlight').checked;
-          award.description = document.getElementById('df-award-desc').value.trim();
-          persistState();
-          updatePortfolioBadges();
-          ModalManager.closeAll();
-          renderPortfolioTab();
-          if (state.activeTab === 'overview') renderOverviewTab();
-          showToast('✅ 수상 내역이 수정되었습니다.');
-        }
-        break;
-      }
       case 'career-add': {
         if (!state.portfolio) state.portfolio = JSON.parse(JSON.stringify(INITIAL_PORTFOLIO_DATA));
         if (!state.portfolio.careers) state.portfolio.careers = [];
@@ -13725,28 +13475,6 @@ const DynamicFormManager = {
         renderPortfolioTab();
         if (state.activeTab === 'overview') renderOverviewTab();
         showToast('💼 새 주요 경력/TF 활동이 등록되었습니다.');
-        break;
-      }
-      case 'career-edit': {
-        if (!initial || !initial.id || !state.portfolio || !state.portfolio.careers) return;
-        const career = state.portfolio.careers.find(c => c.id === initial.id);
-        if (career) {
-          const yr = document.getElementById('df-career-year').value.trim();
-          career.title = document.getElementById('df-career-title').value.trim();
-          career.year = yr;
-          career.startYear = yr;
-          career.period = document.getElementById('df-career-period').value.trim();
-          career.role = document.getElementById('df-career-role').value.trim();
-          career.category = document.getElementById('df-career-category').value;
-          career.status = document.getElementById('df-career-status').value;
-          career.impact = document.getElementById('df-career-impact').value.trim();
-          persistState();
-          updatePortfolioBadges();
-          ModalManager.closeAll();
-          renderPortfolioTab();
-          if (state.activeTab === 'overview') renderOverviewTab();
-          showToast('✅ 주요 경력/TF 활동이 수정되었습니다.');
-        }
         break;
       }
       case 'cert-add': {
@@ -13773,28 +13501,6 @@ const DynamicFormManager = {
         renderCertificationsTab();
         if (state.activeTab === 'overview') renderOverviewTab();
         showToast('🏅 새 자격증이 등록되었습니다.');
-        break;
-      }
-      case 'cert-edit': {
-        if (!initial || !initial.id || !state.portfolio || !state.portfolio.certifications) return;
-        const cert = state.portfolio.certifications.find(c => c.id === initial.id);
-        if (cert) {
-          const dt = document.getElementById('df-cert-date').value.trim();
-          cert.name = document.getElementById('df-cert-name').value.trim();
-          cert.date = dt;
-          cert.displayDate = document.getElementById('df-cert-display-date').value.trim() || dt;
-          cert.year = dt ? dt.slice(0, 4) : cert.year;
-          cert.category = document.getElementById('df-cert-category').value;
-          cert.grade = document.getElementById('df-cert-grade').value.trim();
-          cert.issuer = document.getElementById('df-cert-issuer').value.trim();
-          cert.note = document.getElementById('df-cert-note').value.trim();
-          persistState();
-          updatePortfolioBadges();
-          ModalManager.closeAll();
-          renderCertificationsTab();
-          if (state.activeTab === 'overview') renderOverviewTab();
-          showToast('✅ 자격증 정보가 수정되었습니다.');
-        }
         break;
       }
       default: {
