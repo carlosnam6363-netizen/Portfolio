@@ -2115,6 +2115,18 @@ const INITIAL_PORTFOLIO_DATA = {
       description: "화성시 동탄권역 청년 교육·참여·권리 증진 정책 발굴 및 3분과장 리더십 수행 (화성시장 위촉)"
     },
     {
+      id: "career-2025-2",
+      year: "2025",
+      startYear: "2025",
+      period: "2025.06 ~ 2027.06",
+      title: "한국방송통신대학교 사회복지학 학사 재학 중",
+      role: "사회복지학과 학사 과정 (재학 중)",
+      category: "작가·대외·학술",
+      status: "ongoing",
+      impact: "산업공학 학사에 이어 한국방송통신대학교 사회복지학 학사 과정 이수 중 (평생교육사 2급 교과목·실습 및 교육·복지 전문성 확장)",
+      description: "산업공학 학사에 이어 한국방송통신대학교 사회복지학 학사 과정 이수 중 (평생교육사 2급 교과목·실습 및 교육·복지 전문성 확장)"
+    },
+    {
       id: "career-2025-1",
       year: "2025",
       startYear: "2025",
@@ -13468,11 +13480,11 @@ const GUEST_MASKED_PORTFOLIO = {
   portfolioDataVersion: 2,
   summary: {
     totalAwards: 22,
-    totalCareers: 22,
+    totalCareers: 23,
     totalCertifications: 13,
     highlightAwards: 7,
-    activeCareers: 5,
-    notice: "🌟 김남현 수상 22건 · 주요 경력 22건 · 보유·진행 자격 13건 포트폴리오 (열람 가능)"
+    activeCareers: 6,
+    notice: "🌟 김남현 수상 22건 · 주요 경력 23건 · 보유·진행 자격 13건 포트폴리오 (열람 가능)"
   },
   // 수상·경력·자격 데이터는 방문자/게스트에게도 항상 100% 정상 공개 표출
   awards: (typeof INITIAL_PORTFOLIO_DATA !== 'undefined' && INITIAL_PORTFOLIO_DATA.awards) ? INITIAL_PORTFOLIO_DATA.awards : [],

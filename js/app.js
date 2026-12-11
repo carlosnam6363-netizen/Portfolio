@@ -547,7 +547,7 @@ const TAB_REGISTRY = [
   { id: 'overview', name: '포트폴리오 대시보드', shortName: '홈', icon: 'fa-award', color: 'text-amber-400', badge: 'HOME', badgeClass: 'bg-sky-500/20 text-sky-300', category: 'etc', categoryName: '홈 요약' },
 
   // 포트폴리오 & 아카이브 (3대 탭)
-  { id: 'careers', name: '주요 경력 & TF', shortName: '경력', icon: 'fa-briefcase', color: 'text-emerald-400', badge: '22건', badgeClass: 'bg-emerald-500/20 text-emerald-400', isPortfolio: true, category: 'career', categoryName: '포트폴리오 & 아카이브' },
+  { id: 'careers', name: '주요 경력 & TF', shortName: '경력', icon: 'fa-briefcase', color: 'text-emerald-400', badge: '23건', badgeClass: 'bg-emerald-500/20 text-emerald-400', isPortfolio: true, category: 'career', categoryName: '포트폴리오 & 아카이브' },
   { id: 'awards', name: '수상 내역 관리', shortName: '수상', icon: 'fa-trophy', color: 'text-amber-400', badge: '22건', badgeClass: 'bg-amber-500/20 text-amber-400', isPortfolio: true, category: 'career', categoryName: '포트폴리오 & 아카이브' },
   { id: 'certifications', name: '자격 관리', shortName: '자격', icon: 'fa-certificate', color: 'text-cyan-400', badge: '13건', badgeClass: 'bg-cyan-500/20 text-cyan-300', category: 'career', categoryName: '포트폴리오 & 아카이브' },
 
@@ -9239,7 +9239,7 @@ function renderExcelExportHubView() {
               대시보드 전 데이터 엑셀(Excel) 추출 & 백업
             </h1>
             <p class="text-sm text-slate-300 mt-2 max-w-2xl leading-relaxed">
-              현재까지 구축한 <b>학사·자격증 시험, 밴드 합주, 에너지관리기사 41일 플랜, 사내외 수상(22건), 주요 경력(22건), 산티아고 순례길, SNS 브랜딩, 체구 감량/인바디 데이터</b>를 원클릭으로 정돈된 엑셀(.xlsx) 파일로 내보냅니다.
+              현재까지 구축한 <b>학사·자격증 시험, 밴드 합주, 에너지관리기사 41일 플랜, 사내외 수상(22건), 주요 경력(23건), 산티아고 순례길, SNS 브랜딩, 체구 감량/인바디 데이터</b>를 원클릭으로 정돈된 엑셀(.xlsx) 파일로 내보냅니다.
             </p>
           </div>
 
@@ -9342,7 +9342,7 @@ function renderExcelExportHubView() {
                 </div>
                 <span class="text-xs font-mono font-bold text-slate-400">${careers.length}건 등록</span>
               </div>
-              <h3 class="text-sm font-bold text-white mb-1">주요 경력 & TF 활동 (22건)</h3>
+              <h3 class="text-sm font-bold text-white mb-1">주요 경력 & TF 활동 (23건)</h3>
               <p class="text-xs text-slate-400 mb-4">삼성전자 사내 TF, 위험물관리자, 화성시 분과장 등</p>
             </div>
             <button onclick="window.app.exportCategoryToExcel('careers')" class="w-full py-2 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
@@ -9450,7 +9450,7 @@ function renderExcelExportHubView() {
                 <td class="py-2 px-3 text-right font-mono text-emerald-400">XLSX / CSV</td>
               </tr>
               <tr class="hover:bg-slate-800/40">
-                <td class="py-2 px-3 font-bold text-emerald-400">5. 주요경력_22건</td>
+                <td class="py-2 px-3 font-bold text-emerald-400">5. 주요경력_23건</td>
                 <td class="py-2 px-3">${careers.length}건</td>
                 <td class="py-2 px-3 text-slate-400">기간, 역할/직책, 프로젝트명, 전문분야, 진행상태, 핵심성과</td>
                 <td class="py-2 px-3 text-right font-mono text-emerald-400">XLSX / CSV</td>
@@ -11398,8 +11398,8 @@ function renderPortfolioTab() {
             ${mode === 'awards'
               ? '삼성전자 사내 표창(제조센터장·안전그룹장·인사기획그룹·기술팀장)부터 국회 국방위원장 대상·방통대 총장상·화성시 양성평등 공모전 장려상까지 총 22건의 수상 실적을 관리합니다.'
               : mode === 'careers'
-              ? '삼성전자 Foundry Diffusion 기술팀(10년)·A-FAB기술팀(11개월) 재직 경력부터 삼성전자 설비 아카데미 전임교수 추천·위험물 기능장 대비반(7명 배출)·사내 TF·병점고등학교 특수교사 업무·장애학생 활동지원·국무조정실 청년정책평가단 평가위원·온라인 청년참여단·화성시 청년정책협의체 분과장·화성시 탄소중립센터 기후탐사대·브런치 작가 활동 등 22건의 핵심 경력을 관리합니다.'
-              : '수상 내역(22건)과 주요 경력(22건)을 연도 흐름에 따라 좌우 2단으로 교차 비교하며 이력서·포트폴리오용으로 한눈에 조망합니다.'}
+              ? '삼성전자 Foundry Diffusion 기술팀(10년)·A-FAB기술팀(11개월) 재직 경력부터 삼성전자 설비 아카데미 전임교수 추천·위험물 기능장 대비반(7명 배출)·사내 TF·병점고등학교 특수교사 업무·장애학생 활동지원·국무조정실 청년정책평가단 평가위원·온라인 청년참여단·화성시 청년정책협의체 분과장·방송통신대 사회복지학 학사·화성시 탄소중립센터 기후탐사대·브런치 작가 활동 등 23건의 핵심 경력을 관리합니다.'
+              : '수상 내역(22건)과 주요 경력(23건)을 연도 흐름에 따라 좌우 2단으로 교차 비교하며 이력서·포트폴리오용으로 한눈에 조망합니다.'}
           </p>
         </div>
 
@@ -12468,7 +12468,7 @@ window.app = {
           "발급기관": c.issuer || "",
           "비고": c.note || ""
         }));
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(careersData), "주요경력_22건");
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(careersData), "주요경력_23건");
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(certsData), "자격관리_13건");
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(caminoData), "산티아고순례길_21일");
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(snsData), "SNS_브랜딩_지표");
@@ -12498,7 +12498,7 @@ window.app = {
     appendSection("2. 밴드 합주 & 문화생활", bandsData);
     appendSection("3. 에너지관리기사 41일 실기 플래너", energyPlanData);
     appendSection("4. 사내외 수상 내역 (22건)", awardsData);
-    appendSection("5. 주요 경력 & TF 활동 (22건)", careersData);
+    appendSection("5. 주요 경력 & TF 활동 (23건)", careersData);
     appendSection("6. 산티아고 순례길 21일 코스", caminoData);
     appendSection("7. SNS 퍼스널 브랜딩 (브런치 741편)", snsData);
     appendSection("8. 체구 감량 & 인바디 측정 기록", inbodyData);
@@ -12541,7 +12541,7 @@ window.app = {
         "연도": a.year, "시기": a.period, "수상명": a.title, "수여기관": a.issuer, "분야": a.category, "공적": a.description
       }));
     } else if (cat === 'careers') {
-      title = "주요경력_22건";
+      title = "주요경력_23건";
       data = ((state.portfolio && state.portfolio.careers) || []).map(c => ({
         "기간": c.period, "역할": c.role, "활동명": c.title, "분야": c.category, "상태": c.status, "임팩트": c.impact
       }));
