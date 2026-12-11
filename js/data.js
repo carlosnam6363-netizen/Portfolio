@@ -2333,6 +2333,32 @@ const INITIAL_PORTFOLIO_DATA = {
   ],
   certifications: [
     {
+      id: "cert-2027-1",
+      date: "2027-06-30",
+      displayDate: "2027년 상반기 (취득 예정)",
+      year: "2027",
+      name: "평생교육사 2급",
+      category: "국가자격(교육)",
+      grade: "2급",
+      status: "pending",
+      issuer: "교육부 / 국가평생교육진흥원",
+      highlight: true,
+      note: "160시간 실습 완료, 필수 교과목 이수 중, 27년 상반기 취득 예정"
+    },
+    {
+      id: "cert-2026-2",
+      date: "2026-12-18",
+      displayDate: "2026년 12월 18일 (발표 예정)",
+      year: "2026",
+      name: "에너지관리기사",
+      category: "국가기술자격",
+      grade: "기사",
+      status: "pending",
+      issuer: "한국산업인력공단",
+      highlight: true,
+      note: "12월 18일 실기 합격자 발표 예정"
+    },
+    {
       id: "cert-2026-1",
       date: "2026-04-04",
       displayDate: "2026년 4월 4일 토요일",
@@ -13443,10 +13469,10 @@ const GUEST_MASKED_PORTFOLIO = {
   summary: {
     totalAwards: 22,
     totalCareers: 22,
-    totalCertifications: 11,
+    totalCertifications: 13,
     highlightAwards: 7,
     activeCareers: 6,
-    notice: "🌟 김남현 수상 22건 · 주요 경력 22건 · 보유 자격 11건 포트폴리오 (열람 가능)"
+    notice: "🌟 김남현 수상 22건 · 주요 경력 22건 · 보유·진행 자격 13건 포트폴리오 (열람 가능)"
   },
   // 수상·경력·자격 데이터는 방문자/게스트에게도 항상 100% 정상 공개 표출
   awards: (typeof INITIAL_PORTFOLIO_DATA !== 'undefined' && INITIAL_PORTFOLIO_DATA.awards) ? INITIAL_PORTFOLIO_DATA.awards : [],
