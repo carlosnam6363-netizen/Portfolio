@@ -2127,6 +2127,18 @@ const INITIAL_PORTFOLIO_DATA = {
       description: "에세이 및 칼럼 741편 발행 · 매거진/작품 18집 · 독서노트 75편 · 구독자 223명 보유 ('아론 작가 멤버십' 운영)"
     },
     {
+      id: "career-2025-1",
+      year: "2025",
+      startYear: "2025",
+      period: "2025.03.20 ~ 2026.12.19",
+      title: "병점고등학교 특수교사 업무 지원 및 장애학생 활동지원",
+      role: "특수교사 업무 지원 · 장애학생 활동지원",
+      category: "사회공헌·봉사",
+      status: "ongoing",
+      impact: "병점고등학교 특수학급 교육·행정 업무 지원 및 장애학생 학습·생활·이동 활동지원 수행 (2025.03.20 ~ 2026.12.19)",
+      description: "병점고등학교 특수학급 교육·행정 업무 지원 및 장애학생 학습·생활·이동 활동지원 수행 (2025.03.20 ~ 2026.12.19)"
+    },
+    {
       id: "career-2024-1",
       year: "2024",
       startYear: "2024",
@@ -13430,11 +13442,11 @@ const GUEST_MASKED_PORTFOLIO = {
   portfolioDataVersion: 2,
   summary: {
     totalAwards: 22,
-    totalCareers: 21,
+    totalCareers: 22,
     totalCertifications: 11,
     highlightAwards: 7,
-    activeCareers: 5,
-    notice: "🌟 김남현 수상 22건 · 주요 경력 21건 · 보유 자격 11건 포트폴리오 (열람 가능)"
+    activeCareers: 6,
+    notice: "🌟 김남현 수상 22건 · 주요 경력 22건 · 보유 자격 11건 포트폴리오 (열람 가능)"
   },
   // 수상·경력·자격 데이터는 방문자/게스트에게도 항상 100% 정상 공개 표출
   awards: (typeof INITIAL_PORTFOLIO_DATA !== 'undefined' && INITIAL_PORTFOLIO_DATA.awards) ? INITIAL_PORTFOLIO_DATA.awards : [],
