@@ -179,6 +179,15 @@ class SyncManager {
               existingCareerIds.add(defaultC.id);
             }
           });
+          // 구 명칭(SSIT 사내대학) 캐시 항목 자동 최신화
+          upgradedPortfolio.careers.forEach(c => {
+            if (c.id === 'career-2023-7' && ((c.title && c.title.includes('SSIT')) || (c.role && c.role.includes('SSIT')))) {
+              c.title = '삼성전자 설비 아카데미 전임교수 추천';
+              c.role = '삼성전자 설비 아카데미 전임교수 후보 추천';
+              c.impact = '반도체 설비·안전·직무 전문성 및 강의 역량을 인정받아 삼성전자 설비 아카데미 전임교수 추천';
+              c.description = c.impact;
+            }
+          });
         }
         if (!upgradedPortfolio.certifications || !Array.isArray(upgradedPortfolio.certifications) || upgradedPortfolio.certifications.length === 0) {
           upgradedPortfolio.certifications = JSON.parse(JSON.stringify(INITIAL_PORTFOLIO_DATA.certifications || []));
@@ -2143,7 +2152,7 @@ function renderOverviewTab() {
               </div>
               <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
                 <span class="text-sky-400 font-bold block mb-1">⚡ 직무 & 자격 역량 확장:</span>
-                <span class="text-slate-300 leading-relaxed">삼성전자 Foundry Diffusion 기술팀(10년) 설비·안전관리 ➔ <b>A-FAB기술팀(11개월) 수율 분석·자동화 개발</b> ➔ <b>산업공학과 학사 취득</b> 및 사내대학(SSIT) 전임교수 추천</span>
+                <span class="text-slate-300 leading-relaxed">삼성전자 Foundry Diffusion 기술팀(10년) 설비·안전관리 ➔ <b>A-FAB기술팀(11개월) 수율 분석·자동화 개발</b> ➔ <b>산업공학과 학사 취득</b> 및 삼성전자 설비 아카데미 전임교수 추천</span>
               </div>
             </div>
           </div>
@@ -11446,7 +11455,7 @@ function renderPortfolioTab() {
             ${mode === 'awards'
               ? '삼성전자 사내 표창(제조센터장·안전그룹장·인사기획그룹·기술팀장)부터 국회 국방위원장 대상·방통대 총장상·화성시 양성평등 공모전 장려상까지 총 22건의 수상 실적을 관리합니다.'
               : mode === 'careers'
-              ? '삼성전자 Foundry Diffusion 기술팀(10년)·A-FAB기술팀(11개월) 재직 경력부터 SSIT 전임교수 추천·위험물 기능장 대비반(7명 배출)·사내 TF·병점고등학교 특수교사 업무·장애학생 활동지원·국무조정실 청년정책평가단 평가위원·온라인 청년참여단·화성시 청년정책협의체 분과장·화성시 탄소중립센터 기후탐사대·브런치 작가 활동 등 22건의 핵심 경력을 관리합니다.'
+              ? '삼성전자 Foundry Diffusion 기술팀(10년)·A-FAB기술팀(11개월) 재직 경력부터 삼성전자 설비 아카데미 전임교수 추천·위험물 기능장 대비반(7명 배출)·사내 TF·병점고등학교 특수교사 업무·장애학생 활동지원·국무조정실 청년정책평가단 평가위원·온라인 청년참여단·화성시 청년정책협의체 분과장·화성시 탄소중립센터 기후탐사대·브런치 작가 활동 등 22건의 핵심 경력을 관리합니다.'
               : '수상 내역(22건)과 주요 경력(22건)을 연도 흐름에 따라 좌우 2단으로 교차 비교하며 이력서·포트폴리오용으로 한눈에 조망합니다.'}
           </p>
         </div>
@@ -11484,7 +11493,7 @@ function renderPortfolioTab() {
           </div>
           <div>
             <div class="text-sm font-extrabold ${mode === 'careers' ? 'text-emerald-300' : 'text-white'}">2. 주요 경력 & TF 전용 탭</div>
-            <div class="text-[11px] text-slate-400">SSIT 교수추천 · 기능장 7명 배출 · TF</div>
+            <div class="text-[11px] text-slate-400">설비 아카데미 교수추천 · 기능장 7명 배출 · TF</div>
           </div>
         </div>
         <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-black">${careers.length}건</span>
@@ -11529,7 +11538,7 @@ function renderPortfolioTab() {
           <span>전문 선임 · 후배 양성</span>
           <i class="fa-solid fa-shield-halved text-sky-400"></i>
         </div>
-        <div class="text-base font-black text-sky-300 mt-0.5">SSIT 교수 추천 · 기능장 7명 배출</div>
+        <div class="text-base font-black text-sky-300 mt-0.5">설비 아카데미 교수 추천 · 기능장 7명 배출</div>
         <div class="text-[11px] text-slate-400 mt-1">기흥·화성 파운드리 위험물 관리자 선임</div>
       </div>
 
