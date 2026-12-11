@@ -11418,8 +11418,8 @@ function renderPortfolioTab() {
       map[y].push(item);
     });
     return Object.keys(map).sort((a, b) => {
-      if (a === '상시') return -1;
-      if (b === '상시') return 1;
+      if (a === '상시') return 1;
+      if (b === '상시') return -1;
       return (parseInt(b, 10) || 0) - (parseInt(a, 10) || 0);
     }).map(year => ({ year, list: map[year] }));
   };

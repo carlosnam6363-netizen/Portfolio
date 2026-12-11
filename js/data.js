@@ -2115,18 +2115,6 @@ const INITIAL_PORTFOLIO_DATA = {
       description: "화성시 동탄권역 청년 교육·참여·권리 증진 정책 발굴 및 3분과장 리더십 수행 (화성시장 위촉)"
     },
     {
-      id: "career-brunch",
-      year: "상시",
-      startYear: "상시",
-      period: "연재 중",
-      title: "브런치스토리 플랫폼 작가명 '아론(@musimtook)' 연재 및 멤버십 운영",
-      role: "브런치 정식 작가 (아론)",
-      category: "작가·대외·학술",
-      status: "ongoing",
-      impact: "에세이 및 칼럼 741편 발행 · 매거진/작품 18집 · 독서노트 75편 · 구독자 223명 보유 ('아론 작가 멤버십' 운영)",
-      description: "에세이 및 칼럼 741편 발행 · 매거진/작품 18집 · 독서노트 75편 · 구독자 223명 보유 ('아론 작가 멤버십' 운영)"
-    },
-    {
       id: "career-2025-1",
       year: "2025",
       startYear: "2025",
@@ -2329,6 +2317,18 @@ const INITIAL_PORTFOLIO_DATA = {
       status: "completed",
       impact: "Foundry Diffusion 기술팀 설비 엔지니어로 Gas, Chemical 관련 유해화학물질 안전관리자 업무 수행 및 고압가스 안전관리 업무 수행, 설비 유지보수 및 생산 관리 업무 수행",
       description: "Foundry Diffusion 기술팀 설비 엔지니어로 Gas, Chemical 관련 유해화학물질 안전관리자 업무 수행 및 고압가스 안전관리 업무 수행, 설비 유지보수 및 생산 관리 업무 수행"
+    },
+    {
+      id: "career-brunch",
+      year: "상시",
+      startYear: "상시",
+      period: "연재 중",
+      title: "브런치스토리 플랫폼 작가명 '아론(@musimtook)' 연재 및 멤버십 운영",
+      role: "브런치 정식 작가 (아론)",
+      category: "작가·대외·학술",
+      status: "ongoing",
+      impact: "에세이 및 칼럼 754편 발행 · 매거진/작품 19집 · 독서노트 78편 · 구독자 336명 보유 ('아론 작가 멤버십' 운영)",
+      description: "에세이 및 칼럼 754편 발행 · 매거진/작품 19집 · 독서노트 78편 · 구독자 336명 보유 ('아론 작가 멤버십' 운영)"
     }
   ],
   certifications: [
