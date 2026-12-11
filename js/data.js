@@ -2166,11 +2166,11 @@ const INITIAL_PORTFOLIO_DATA = {
       id: "career-2023-5",
       year: "2023",
       startYear: "2023",
-      period: "2023.07 ~ 현재",
+      period: "2023.07 ~ 2024.12",
       title: "기흥/화성 파운드리사업부 위험물 관리자 선임",
       role: "삼성전자 파운드리사업부 위험물 안전관리자",
       category: "전문선임·교육·교수",
-      status: "ongoing",
+      status: "completed",
       impact: "기흥·화성 캠퍼스 파운드리사업부 위험물 취급·안전관리 법정/전문 관리자 선임 수행",
       description: "기흥·화성 캠퍼스 파운드리사업부 위험물 취급·안전관리 법정/전문 관리자 선임 수행"
     },
@@ -13471,7 +13471,7 @@ const GUEST_MASKED_PORTFOLIO = {
     totalCareers: 22,
     totalCertifications: 13,
     highlightAwards: 7,
-    activeCareers: 6,
+    activeCareers: 5,
     notice: "🌟 김남현 수상 22건 · 주요 경력 22건 · 보유·진행 자격 13건 포트폴리오 (열람 가능)"
   },
   // 수상·경력·자격 데이터는 방문자/게스트에게도 항상 100% 정상 공개 표출

@@ -187,6 +187,10 @@ class SyncManager {
               c.impact = '반도체 설비·안전·직무 전문성 및 강의 역량을 인정받아 삼성전자 설비 아카데미 전임교수 추천';
               c.description = c.impact;
             }
+            if (c.id === 'career-2023-5' && c.period === '2023.07 ~ 현재') {
+              c.period = '2023.07 ~ 2024.12';
+              c.status = 'completed';
+            }
           });
         }
         if (!upgradedPortfolio.certifications || !Array.isArray(upgradedPortfolio.certifications) || upgradedPortfolio.certifications.length === 0) {
