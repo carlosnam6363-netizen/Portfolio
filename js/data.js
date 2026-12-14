@@ -1837,7 +1837,7 @@ const INITIAL_PORTFOLIO_DATA = {
       id: "award-2025-1",
       year: "2025",
       period: "2025.12",
-      title: "장애인과 함께하는 문해(문예) 글짓기 대회 대상 수상 (국회 국방위원장상)",
+      title: "장애인과 함께하는 문예 글짓기 대회 대상 수상 (국회 국방위원장상)",
       issuer: "국회 국방위원장 표창",
       category: "대외·공공·문학",
       badge: "대상 · 국회 국방위원장상",

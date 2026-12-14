@@ -167,6 +167,11 @@ class SyncManager {
         // 주요 경력 탭으로 이동된 항목(award-2026-2)이 구 캐시 수상 목록에 남아있으면 자동 정리
         if (Array.isArray(upgradedPortfolio.awards)) {
           upgradedPortfolio.awards = upgradedPortfolio.awards.filter(a => a.id !== 'award-2026-2');
+          upgradedPortfolio.awards.forEach(a => {
+            if (a.id === 'award-2025-1' && a.title && a.title.includes('문해(문예)')) {
+              a.title = a.title.replace('문해(문예)', '문예');
+            }
+          });
         }
         if (!upgradedPortfolio.careers || !Array.isArray(upgradedPortfolio.careers) || upgradedPortfolio.careers.length === 0) {
           upgradedPortfolio.careers = JSON.parse(JSON.stringify(INITIAL_PORTFOLIO_DATA.careers || []));
