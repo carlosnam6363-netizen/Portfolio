@@ -191,6 +191,17 @@ class SyncManager {
               c.period = '2023.07 ~ 2024.12';
               c.status = 'completed';
             }
+            if (c.id === 'career-2022-2') {
+              c.period = '2022.03';
+              c.title = "인사제도 개편 '모두의 인사 TF' 승격분과장 역임";
+              c.role = '승격 분과장 및 대표 발표자';
+              c.impact = 'DS부문 인사제도 개편 관련 승격 분과 리딩 및 인사팀, 경영진 및 대표이사 발표회 전담';
+              c.description = c.impact;
+            }
+            if (c.id === 'career-2026-3') {
+              c.title = '제5기 화성시 청년정책협의체 동탄구 교육, 참여, 권리 분과장 역임';
+              c.role = '화성시장 위촉 · 동탄구 교육·참여·권리 분과장';
+            }
           });
         }
         if (!upgradedPortfolio.certifications || !Array.isArray(upgradedPortfolio.certifications) || upgradedPortfolio.certifications.length === 0) {
